@@ -2,323 +2,444 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coalbrook — Interactive Map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Затемнение фона, когда открыта карточка -->
+  <!-- Затемнение -->
   <div class="overlay" id="overlay"></div>
 
-  <div class="map-container">
-    <img src="map.jpg" alt="Карта Coalbrook" class="map-img">
+  <!-- Карта по центру -->
+  <main class="map-wrapper">
+    <div class="map-container">
+      <img src="map.png" alt="Карта Coalbrook" class="map-img">
 
-    <!-- Точки на карте. left/top в процентах. Я примерно рассчитал для основных мест -->
-    <!-- Офис -->
-    <button class="map-point" style="left: 42.5%; top: 46%;" data-place="office">🏢</button>
-    <!-- Библиотека -->
-    <button class="map-point" style="left: 32%; top: 79%;" data-place="library">📚</button>
-    <!-- Старая фабрика -->
-    <button class="map-point" style="left: 5%; top: 46%;" data-place="factory">🏭</button>
-    <!-- Шахты -->
-    <button class="map-point" style="left: 92%; top: 25%;" data-place="mines">⛏️</button>
-    <!-- Иисус-озеро -->
-    <button class="map-point" style="left: 62%; top: 34%;" data-place="lake">💧</button>
-  </div>
+      <!-- Точки. left/top в % от карты -->
+      <button class="map-point" style="left: 42.5%; top: 46%;" data-place="office" title="Офис">🏢</button>
+      <button class="map-point" style="left: 32%; top: 79%;" data-place="library" title="Библиотека">📚</button>
+      <button class="map-point" style="left: 5%; top: 46%;" data-place="factory" title="Старая фабрика">🏭</button>
+      <button class="map-point" style="left: 92%; top: 25%;" data-place="mines" title="Шахты">⛏️</button>
+      <button class="map-point" style="left: 62%; top: 34%;" data-place="lake" title="Иисус-озеро">💧</button>
+    </div>
+  </main>
 
-  <!-- Карточка места (тетрадный лист) -->
-  <aside class="slide-card" id="placeCard">
-    <button class="close-btn" id="closePlace">✕</button>
-    <img src="paper.jpg" alt="Тетрадный лист" class="paper-bg">
-    <div class="card-content">
-      <h2 id="placeTitle" class="handwritten-title"></h2>
-      <p id="placeDesc" class="handwritten-text"></p>
-      
-      <h3 class="handwritten-subtitle">Кого здесь можно встретить:</h3>
-      <div id="placeCharacters" class="char-list"></div>
+  <!-- ========== ПАНЕЛЬ МЕСТА ========== -->
+  <!-- Выезжает снизу-слева. Внутри: [квадратный лист] + [картинка справа] -->
+  <aside class="place-panel" id="placePanel">
+    <button class="close-btn" id="closePlace" aria-label="Закрыть">✕</button>
+
+    <div class="panel-inner">
+      <!-- Квадратный кусок тетрадного листа с текстом -->
+      <div class="paper-square">
+        <img src="paper.jpg" alt="" class="paper-bg">
+        <div class="paper-content">
+          <h2 id="placeTitle" class="handwritten-title"></h2>
+          <p id="placeDesc" class="handwritten-text"></p>
+
+          <h3 class="handwritten-subtitle">Кого здесь можно встретить:</h3>
+          <div id="placeCharacters" class="char-list"></div>
+        </div>
+      </div>
+
+      <!-- Картинка местности справа от листа -->
+      <div class="place-photo">
+        <img id="placePhoto" src="lake.jpg" alt="Вид местности">
+        <span class="photo-caption">референс места</span>
+      </div>
     </div>
   </aside>
 
-  <!-- Анкета персонажа -->
-  <aside class="slide-card" id="charCard">
-    <button class="close-btn" id="closeChar">✕</button>
-    <img src="paper.jpg" alt="Тетрадный лист" class="paper-bg">
-    <div class="card-content">
-      <div class="char-header">
-        <img id="charAvatar" class="char-avatar" src="" alt="">
-        <h2 id="charName" class="handwritten-title"></h2>
+  <!-- ========== АНКЕТА ПЕРСОНАЖА ========== -->
+  <aside class="char-panel" id="charPanel">
+    <button class="close-btn" id="closeChar" aria-label="Закрыть">✕</button>
+
+    <div class="panel-inner">
+      <div class="paper-square">
+        <img src="paper.jpg" alt="" class="paper-bg">
+        <div class="paper-content">
+          <div class="char-header">
+            <img id="charAvatar" class="char-avatar" src="lisa.jpg" alt="">
+            <h2 id="charName" class="handwritten-title"></h2>
+          </div>
+          <p id="charBio" class="handwritten-text"></p>
+        </div>
       </div>
-      <p id="charBio" class="handwritten-text"></p>
+
+      <div class="place-photo">
+        <img id="charPhoto" src="lisa.jpg" alt="Референс персонажа">
+        <span class="photo-caption">референс персонажа</span>
+      </div>
     </div>
   </aside>
 
   <script src="script.js"></script>
-</body>
-</html>
-/* Базовые настройки */
+
+  /* ===== БАЗА ===== */
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  font-family: 'Courier New', Courier, monospace; /* Шрифт печатной машинки */
+  min-height: 100vh;
+  font-family: 'Courier New', monospace;
   background: #1a1a1a;
-  overflow-x: hidden;
   color: #2b2b2b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  overflow-x: hidden;
 }
 
-/* Карта */
+/* ===== КАРТА ПО ЦЕНТРУ ===== */
+.map-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  justify-content: center;
+}
+
 .map-container {
   position: relative;
-  max-width: 1400px;
-  margin: 0 auto;
-  line-height: 0; /* Убирает отступ под картинкой */
+  width: 100%;
+  line-height: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.6);
 }
+
 .map-img {
   width: 100%;
   height: auto;
   display: block;
 }
 
-/* Точки на карте */
+/* ===== ТОЧКИ ===== */
 .map-point {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-size: 24px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 2px solid transparent; /* Сделаем невидимыми, чтобы не портить карту */
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+  background: rgba(255,255,255,0.08);
+  border: 2px solid transparent;
   border-radius: 50%;
-  width: 50px; 
-  height: 50px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  cursor: none;              /* скрываем стандартный курсор */
   opacity: 0.7;
-}
-.map-point:hover {
-  background: rgba(255, 255, 255, 0.4);
-  border-color: #ff0000; /* Красная обводка при наведении, как маркер */
-  transform: translate(-50%, -50%) scale(1.2);
-  opacity: 1;
-  box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
 }
 
-/* Затемнение фона */
+/* Внутри каждой кнопки — свой «курсор-крот» */
+.map-point::after {
+  content: "";
+  position: fixed;            /* fixed — чтобы крот летел за мышкой, а не оставался в точке */
+  width: 48px;
+  height: 48px;
+  background-image: url("mole.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;       /* крот не мешает кликам */
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.15s ease;
+  z-index: 999;
+}
+
+.map-point:hover {
+  background: rgba(255,255,255,0.35);
+  border-color: #ff2b2b;
+  transform: translate(-50%, -50%) scale(1.2);
+  opacity: 1;
+  box-shadow: 0 0 16px rgba(255,43,43,0.6);
+}
+
+.map-point:hover::after {
+  opacity: 1;
+}
+/* ===== ОВЕРЛЕЙ ===== */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(3px); /* Легкое размытие */
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.35s ease;
   z-index: 50;
 }
-.overlay.active {
-  opacity: 1;
-  pointer-events: all;
-}
+.overlay.active { opacity: 1; pointer-events: all; }
 
-/* Выезжающие карточки */
-.slide-card {
+/* ===== ПАНЕЛИ (место и персонаж) ===== */
+.place-panel,
+.char-panel {
   position: fixed;
-  top: 0; 
-  right: -500px; /* Спрятана справа */
-  width: 450px;
-  max-width: 90vw;
-  height: 100vh;
-  transition: right 0.5s cubic-bezier(0.25, 1, 0.5, 1); /* Плавный выезд */
+  left: 50%;
+  bottom: -100%;
+  transform: translateX(-50%);
   z-index: 100;
-  padding: 15px;
-  box-sizing: border-box;
+  transition: bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: 95vw;
 }
-.slide-card.open { 
-  right: 0; 
+.place-panel.open,
+.char-panel.open {
+  bottom: 40px; /* чуть выше нижнего края */
 }
 
-/* Фон тетрадного листа */
+/* Контейнер: лист + картинка справа */
+.panel-inner {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  position: relative;
+}
+
+/* ===== КВАДРАТНЫЙ ЛИСТ ===== */
+.paper-square {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.55));
+}
 .paper-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: cover;
+  border-radius: 4px;
   pointer-events: none;
-  filter: drop-shadow(-5px 5px 15px rgba(0,0,0,0.5)); /* Тень от листа */
 }
-
-/* Контент на листе */
-.card-content {
+.paper-content {
   position: relative;
   z-index: 2;
-  padding: 40px 35px;
+  padding: 32px 28px;
   height: 100%;
-  box-sizing: border-box;
   overflow-y: auto;
 }
+.paper-content::-webkit-scrollbar { width: 5px; }
+.paper-content::-webkit-scrollbar-thumb {
+  background: rgba(139,0,0,0.35); border-radius: 3px;
+}
 
-/* Кнопка закрытия */
+/* ===== КАРТИНКА СПРАВА ===== */
+.place-photo {
+  position: relative;
+  width: 280px;
+  height: 340px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+  border: 3px solid #2b2b2b;
+  background: #222;
+}
+.place-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-caption {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(0,0,0,0.7);
+  color: #eee;
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  padding: 2px 10px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* ===== ЗАКРЫТИЕ ===== */
 .close-btn {
   position: absolute;
-  top: 20px; 
-  right: 25px;
-  z-index: 3;
-  background: none;
+  top: -36px;
+  right: 0;
+  z-index: 110;
+  background: #8b0000;
+  color: #fff;
   border: none;
-  font-size: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 16px;
   cursor: pointer;
-  color: #8b0000;
-  font-weight: bold;
   transition: transform 0.2s;
 }
-.close-btn:hover { transform: scale(1.2); }
+.close-btn:hover { transform: scale(1.15) rotate(90deg); }
 
-/* Стилизация текста "от руки" */
+/* ===== РУКОПИСНЫЙ ТЕКСТ ===== */
 .handwritten-title {
-  font-family: 'Caveat', 'Comic Sans MS', cursive; /* Добавь в head шрифт Caveat из Google Fonts, если хочешь */
-  font-size: 32px;
-  color: #1a1a1a;
-  margin-top: 0;
-  margin-bottom: 15px;
-  line-height: 1.1;
-}
-
-.handwritten-subtitle {
   font-family: 'Caveat', 'Comic Sans MS', cursive;
-  font-size: 24px;
+  font-size: 30px;
   color: #1a1a1a;
-  margin-bottom: 10px;
+  margin: 0 0 12px;
+  line-height: 1.05;
+}
+.handwritten-subtitle {
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  color: #1a1a1a;
+  margin: 14px 0 8px;
   border-bottom: 1px dashed #999;
-  padding-bottom: 5px;
+  padding-bottom: 4px;
 }
-
 .handwritten-text {
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.55;
   color: #333;
-  margin-bottom: 20px;
+  margin: 0 0 12px;
 }
 
-/* Список персонажей в карточке */
-.char-list { 
-  display: flex; 
-  flex-wrap: wrap; 
-  gap: 10px; 
+/* ===== СПИСОК ПЕРСОНАЖЕЙ ===== */
+.char-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-
 .char-chip {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px 5px 5px;
-  background: rgba(255, 255, 255, 0.8);
-  border: 2px solid #8b0000; /* Красная рамка маркером */
+  gap: 7px;
+  padding: 4px 12px 4px 4px;
+  background: rgba(255,255,255,0.85);
+  border: 2px solid #8b0000;
   border-radius: 30px;
   cursor: pointer;
   font-family: 'Courier New', monospace;
   font-weight: bold;
-  font-size: 14px;
+  font-size: 13px;
+  color: #2b2b2b;
   transition: all 0.2s;
 }
-.char-chip:hover { 
+.char-chip:hover {
   background: #fff;
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
 }
 .char-chip img {
-  width: 30px; height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1px solid #ccc;
 }
 
-/* Аватар в анкете */
+/* ===== АВАТАР В АНКЕТЕ ===== */
 .char-header {
   display: flex;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 .char-avatar {
-  width: 80px; height: 80px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #8b0000;
-  box-shadow: 2px 2px 0 #333; /* Жесткая тень для стиля */
+  box-shadow: 2px 2px 0 #333;
+  flex-shrink: 0;
 }
 
-/* Скроллбар, чтобы был тонким */
-.card-content::-webkit-scrollbar { width: 6px; }
-.card-content::-webkit-scrollbar-thumb { background: rgba(139, 0, 0, 0.3); border-radius: 3px; }
+/* ===== МОБИЛЬНЫЙ ВАРИАНТ ===== */
+@media (max-width: 700px) {
+  .panel-inner { flex-direction: column; gap: 10px; }
+  .paper-square { width: 88vw; height: auto; min-height: 280px; }
+  .place-photo { width: 88vw; height: 200px; }
+  .place-panel.open,
+  .char-panel.open { bottom: 10px; }
+  .close-btn { top: -34px; right: 4px; }
+}
 
-// ========== НАСТРОЙКА ДАННЫХ ==========
-// Заполняй эти объекты своими персонажами и локациями
+  // ========== ДАННЫЕ ==========
+// Все картинки пока — заглушки. Позже просто заменишь названия файлов.
 
 const characters = {
   lisa: {
-    name: "тут кто-то будет",
-    avatar: "lisa.jpg", 
-    bio: "удивительный персонаж, очень сюжетный и крутой."
+    name: "Лиза",
+    avatar: "lisa.jpg",
+    photo: "lisa.jpg",
+    bio: "Шериф Коулбрука. Знает о городе больше, чем написано в архивах. Пьёт слишком много кофе и не спит по ночам, патрулируя улицы."
   },
-
+  max: {
+    name: "Макс",
+    avatar: "lisa.jpg",
+    photo: "lisa.jpg",
+    bio: "Местный механик. Руки в масле, но только он может починить генератор в Старой шахте. Боится воды."
+  },
   old_man: {
     name: "Старик-рептилоид",
     avatar: "lisa.jpg",
-    bio: "Никто не знает его настоящего имени. Живет в трейлере. Говорит, что видел то, что скрыто под городом, и рисует странные символы на стенах."
+    photo: "lisa.jpg",
+    bio: "Никто не знает его настоящего имени. Живёт в трейлере. Говорит, что видел то, что скрыто под городом."
   }
 };
 
 const places = {
   office: {
-    title: "Офис (Office Building)",
+    title: "Офис",
     desc: "Главное административное здание. Здесь хранятся бумаги, которые лучше не читать. В подвале пахнет сыростью и старой бумагой. Лиза часто засиживается здесь допоздна.",
+    photo: "lake.jpg",
     characters: ["lisa"]
   },
   library: {
-    title: "Библиотека (Library)",
-    desc: "Единственное тихое место в городе. Здесь можно найти старые карты шахт и газеты за 1970-е годы. Иногда в архивах пропадают книги.",
+    title: "Библиотека",
+    desc: "Единственное тихое место в городе. Здесь можно найти старые карты шахт и газеты за 1970-е. Иногда в архивах пропадают книги.",
+    photo: "lake.jpg",
     characters: ["lisa", "old_man"]
   },
   factory: {
-    title: "Старая фабрика (Old Factory)",
+    title: "Старая фабрика",
     desc: "Заброшенное здание на западе. Когда-то здесь кипела работа, теперь только ветер гуляет в цехах. Местные обходят его стороной из-за странных звуков по ночам.",
+    photo: "lake.jpg",
     characters: ["max"]
   },
   mines: {
-    title: "Шахты (Mines)",
-    desc: "Северо-восточные шахты. Вход завален, но кто-то продолжает спускаться туда по ночам. Ходят слухи о светящихся камнях глубоко под землей.",
+    title: "Шахты",
+    desc: "Северо-восточные шахты. Вход завален, но кто-то продолжает спускаться туда по ночам. Ходят слухи о светящихся камнях глубоко под землёй.",
+    photo: "lake.jpg",
     characters: ["old_man", "max"]
   },
   lake: {
-    title: "Иисус-озеро (Jesus Lake)",
+    title: "Иисус-озеро",
     desc: "Тихое озеро, в котором отражается небо. По легенде, если долго смотреть в воду, можно увидеть небо другого времени. Рядом стоит старый поклонный крест.",
+    photo: "lake.jpg",
     characters: ["lisa"]
   }
 };
 
 // ========== ЛОГИКА ==========
-const overlay = document.getElementById('overlay');
-const placeCard = document.getElementById('placeCard');
-const charCard = document.getElementById('charCard');
+const overlay     = document.getElementById('overlay');
+const placePanel  = document.getElementById('placePanel');
+const charPanel   = document.getElementById('charPanel');
 
-// Функция закрытия всех карточек
 function closeAll() {
-  placeCard.classList.remove('open');
-  charCard.classList.remove('open');
+  placePanel.classList.remove('open');
+  charPanel.classList.remove('open');
   overlay.classList.remove('active');
 }
 
-// Обработка клика по карте
+// Клик по точке карты
 document.querySelectorAll('.map-point').forEach(point => {
   point.addEventListener('click', () => {
-    const placeId = point.dataset.place;
-    const place = places[placeId];
+    const place = places[point.dataset.place];
     if (!place) return;
 
-    // Заполняем карточку места
     document.getElementById('placeTitle').textContent = place.title;
-    document.getElementById('placeDesc').textContent = place.desc;
+    document.getElementById('placeDesc').textContent  = place.desc;
+    document.getElementById('placePhoto').src         = place.photo;
 
-    // Заполняем персонажей
     const list = document.getElementById('placeCharacters');
     list.innerHTML = '';
     place.characters.forEach(id => {
@@ -327,14 +448,16 @@ document.querySelectorAll('.map-point').forEach(point => {
       const chip = document.createElement('button');
       chip.className = 'char-chip';
       chip.innerHTML = `<img src="${c.avatar}" alt=""> ${c.name}`;
-      chip.addEventListener('click', () => openCharacter(id)); // Открываем анкету
+      chip.addEventListener('click', () => openCharacter(id));
       list.appendChild(chip);
     });
 
-    // Показываем
     closeAll();
-    placeCard.classList.add('open');
-    overlay.classList.add('active');
+    // Небольшая задержка — чтобы анимация «выезда» была видна
+    requestAnimationFrame(() => {
+      placePanel.classList.add('open');
+      overlay.classList.add('active');
+    });
   });
 });
 
@@ -342,17 +465,19 @@ document.querySelectorAll('.map-point').forEach(point => {
 function openCharacter(id) {
   const c = characters[id];
   if (!c) return;
-  
-  document.getElementById('charAvatar').src = c.avatar;
+
+  document.getElementById('charAvatar').src  = c.avatar;
   document.getElementById('charName').textContent = c.name;
-  document.getElementById('charBio').textContent = c.bio;
-  
-  charCard.classList.add('open');
+  document.getElementById('charBio').textContent  = c.bio;
+  document.getElementById('charPhoto').src   = c.photo;
+
+  charPanel.classList.add('open');
 }
 
-// Закрытие по кнопкам
+// Закрытие
 document.getElementById('closePlace').addEventListener('click', closeAll);
 document.getElementById('closeChar').addEventListener('click', closeAll);
-
-// Закрытие по клику на затемненный фон
 overlay.addEventListener('click', closeAll);
+  
+</body>
+</html>
