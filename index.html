@@ -54,85 +54,107 @@
     }
 
     .map-container {
-      <!-- Офис -->
-      <button class="map-point" style="left: 42.5%; top: 46%;" data-place="office" title="Офис">
-        <span class="map-label">OFFICE BUILDING</span>
-      </button>
-      
-      <!-- Библиотека -->
-      <button class="map-point" style="left: 32%; top: 79%;" data-place="library" title="Библиотека">
-        <span class="map-label">LIBRARY</span>
-      </button>
-      
-      <!-- Старая фабрика -->
-      <button class="map-point" style="left: 5%; top: 46%;" data-place="factory" title="Старая фабрика">
-        <span class="map-label">OLD FACTORY</span>
-      </button>
-      
-      <!-- Шахты -->
-      <button class="map-point" style="left: 92%; top: 25%;" data-place="mines" title="Шахты">
-        <span class="map-label">MINES</span>
-      </button>
-      
-      <!-- Иисус-озеро -->
-      <button class="map-point" style="left: 62%; top: 34%;" data-place="lake" title="Иисус-озеро">
-        <span class="map-label">JESUS LAKE</span>
-      </button>
+      position: relative;
+      width: 100%;
+      line-height: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 4px #1a1a1a,
+        0 0 0 6px #2b2b2b,
+        0 20px 60px rgba(0,0,0,0.9),
+        inset 0 0 80px rgba(0,0,0,0.6);
+      opacity: 0;
+      transform: scale(0.96);
+      animation: mapReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+
+    @keyframes mapReveal {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .map-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: saturate(0.85) contrast(1.05);
+    }
+
     /* ===== ТОЧКИ ===== */
     .map-point {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 48px;
-      height: 48px;
-      font-size: 22px;
-      background: rgba(255,255,255,0.05);
-      border: 2px solid transparent;
-      border-radius: 50%;
-      cursor: none;
-      opacity: 0.6;
-      transition: all 0.25s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: none;
+      border: none;
       padding: 0;
-      line-height: 1;
+      cursor: pointer;
       z-index: 3;
+      width: auto;
+      height: auto;
     }
 
-    .map-point:hover {
-      background: rgba(255,255,255,0.3);
+    /* ===== ПОДПИСЬ НА КАРТЕ ===== */
+    .map-label {
+      display: inline-block;
+      font-family: 'Arial Black', Impact, sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      text-shadow: 
+        -2px -2px 0 #000,  
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0 0 10px rgba(0,0,0,0.8);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .map-point:hover .map-label {
+      color: #ff2b2b;
+      background: rgba(0, 0, 0, 0.7);
       border-color: #ff2b2b;
-      transform: translate(-50%, -50%) scale(1.2);
-      opacity: 1;
-      box-shadow: 0 0 18px rgba(255,43,43,0.7);
+      text-shadow: 
+        -2px -2px 0 #000,  
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0 0 15px #ff2b2b;
+      transform: scale(1.05);
     }
 
-  /* Курсор-крот: висит прямо над точкой */
-.map-point::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 100%;              /* ставим крота НАД кнопкой */
-  width: 56px;
-  height: 56px;
-  margin-left: -28px;        /* центрируем по горизонтали (половина ширины) */
-  margin-bottom: 6px;        /* небольшой отступ от точки */
-  background-image: url("mole.png");
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(8px) scale(0.9);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 999;
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
-}
+    /* ===== КРОТ (висит над кнопкой) ===== */
+    .map-point::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      width: 56px;
+      height: 56px;
+      margin-left: -28px;
+      margin-bottom: 8px;
+      background-image: url("mole.png");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.8);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
+    }
 
-.map-point:hover::after {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
+    .map-point:hover::after {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
 
     /* ===== ОВЕРЛЕЙ ===== */
     .overlay {
@@ -325,6 +347,7 @@
       .place-panel.open,
       .char-panel.open { bottom: 10px; }
       .close-btn { top: -34px; right: 4px; }
+      .map-label { font-size: 12px; padding: 2px 6px; }
     }
   </style>
 </head>
@@ -335,11 +358,31 @@
   <main class="map-wrapper">
     <div class="map-container">
       <img src="map.jpg" alt="Карта Coalbrook" class="map-img">
-      <button class="map-point" style="left: 42.5%; top: 46%;" data-place="office" title="Офис">🏢</button>
-      <button class="map-point" style="left: 32%; top: 79%;" data-place="library" title="Библиотека">📚</button>
-      <button class="map-point" style="left: 5%; top: 46%;" data-place="factory" title="Старая фабрика">🏭</button>
-      <button class="map-point" style="left: 92%; top: 25%;" data-place="mines" title="Шахты">⛏️</button>
-      <button class="map-point" style="left: 62%; top: 34%;" data-place="lake" title="Иисус-озеро">💧</button>
+
+      <!-- Офис -->
+      <button class="map-point" style="left: 42.5%; top: 46%;" data-place="office" title="Офис">
+        <span class="map-label">OFFICE BUILDING</span>
+      </button>
+      
+      <!-- Библиотека -->
+      <button class="map-point" style="left: 32%; top: 79%;" data-place="library" title="Библиотека">
+        <span class="map-label">LIBRARY</span>
+      </button>
+      
+      <!-- Старая фабрика -->
+      <button class="map-point" style="left: 5%; top: 46%;" data-place="factory" title="Старая фабрика">
+        <span class="map-label">OLD FACTORY</span>
+      </button>
+      
+      <!-- Шахты -->
+      <button class="map-point" style="left: 92%; top: 25%;" data-place="mines" title="Шахты">
+        <span class="map-label">MINES</span>
+      </button>
+      
+      <!-- Иисус-озеро -->
+      <button class="map-point" style="left: 62%; top: 34%;" data-place="lake" title="Иисус-озеро">
+        <span class="map-label">JESUS LAKE</span>
+      </button>
     </div>
   </main>
 
@@ -494,14 +537,6 @@
     document.getElementById('closePlace').addEventListener('click', closeAll);
     document.getElementById('closeChar').addEventListener('click', closeAll);
     overlay.addEventListener('click', closeAll);
-
-    // ========== КРОТ-КУРСОР ==========
-    document.querySelectorAll('.map-point').forEach(point => {
-      point.addEventListener('mousemove', (e) => {
-        point.style.setProperty('--mx', e.clientX + 'px');
-        point.style.setProperty('--my', e.clientY + 'px');
-      });
-    });
   </script>
 
 </body>
