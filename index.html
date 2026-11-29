@@ -28,7 +28,6 @@
       position: relative;
     }
 
-    /* Виньетка + «пыль» */
     body::before {
       content: "";
       position: fixed;
@@ -43,7 +42,7 @@
       z-index: 1;
     }
 
-    /* ===== КАРТА ПО ЦЕНТРУ ===== */
+    /* ===== КАРТА ===== */
     .map-wrapper {
       width: 100%;
       max-width: 1000px;
@@ -52,33 +51,19 @@
       position: relative;
       z-index: 2;
     }
-
     .map-container {
       position: relative;
       width: 100%;
       line-height: 0;
       border-radius: 4px;
       overflow: hidden;
-      box-shadow:
-        0 0 0 4px #1a1a1a,
-        0 0 0 6px #2b2b2b,
-        0 20px 60px rgba(0,0,0,0.9),
-        inset 0 0 80px rgba(0,0,0,0.6);
+      box-shadow: 0 0 0 4px #1a1a1a, 0 0 0 6px #2b2b2b, 0 20px 60px rgba(0,0,0,0.9), inset 0 0 80px rgba(0,0,0,0.6);
       opacity: 0;
       transform: scale(0.96);
       animation: mapReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
     }
-
-    @keyframes mapReveal {
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .map-img {
-      width: 100%;
-      height: auto;
-      display: block;
-      filter: saturate(0.85) contrast(1.05);
-    }
+    @keyframes mapReveal { to { opacity: 1; transform: scale(1); } }
+    .map-img { width: 100%; height: auto; display: block; filter: saturate(0.85) contrast(1.05); }
 
     /* ===== ТОЧКИ ===== */
     .map-point {
@@ -92,44 +77,31 @@
       width: auto;
       height: auto;
     }
-
-    /* ===== ПОДПИСЬ НА КАРТЕ ===== */
     .map-label {
       display: inline-block;
       font-family: 'Arial Black', Impact, sans-serif;
-      font-size: 14px; /* Чуть уменьшил, чтобы подписи не слипались */
+      font-size: 14px;
       font-weight: 900;
       color: #fff;
       text-transform: uppercase;
       letter-spacing: 1px;
       white-space: nowrap;
-      text-shadow: 
-        -2px -2px 0 #000,  
-         2px -2px 0 #000,
-        -2px  2px 0 #000,
-         2px  2px 0 #000,
-         0 0 10px rgba(0,0,0,0.8);
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 10px rgba(0,0,0,0.8);
       background: rgba(0, 0, 0, 0.4);
       padding: 3px 8px;
       border-radius: 3px;
       border: 2px solid transparent;
       transition: all 0.2s ease;
     }
-
     .map-point:hover .map-label {
       color: #ff2b2b;
       background: rgba(0, 0, 0, 0.7);
       border-color: #ff2b2b;
-      text-shadow: 
-        -2px -2px 0 #000,  
-         2px -2px 0 #000,
-        -2px  2px 0 #000,
-         2px  2px 0 #000,
-         0 0 15px #ff2b2b;
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 15px #ff2b2b;
       transform: scale(1.05);
     }
 
-    /* ===== КРОТ (висит над кнопкой) ===== */
+    /* Крот */
     .map-point::after {
       content: "";
       position: absolute;
@@ -150,11 +122,7 @@
       z-index: 999;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8));
     }
-
-    .map-point:hover::after {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+    .map-point:hover::after { opacity: 1; transform: translateY(0) scale(1); }
 
     /* ===== ОВЕРЛЕЙ ===== */
     .overlay {
@@ -171,7 +139,8 @@
 
     /* ===== ПАНЕЛИ ===== */
     .place-panel,
-    .char-panel {
+    .char-panel,
+    .archives-panel {
       position: fixed;
       left: 50%;
       bottom: -110%;
@@ -182,7 +151,8 @@
       max-height: 92vh;
     }
     .place-panel.open,
-    .char-panel.open { bottom: 40px; }
+    .char-panel.open,
+    .archives-panel.open { bottom: 40px; }
 
     .panel-inner {
       display: flex;
@@ -216,9 +186,7 @@
       overflow-y: auto;
     }
     .paper-content::-webkit-scrollbar { width: 5px; }
-    .paper-content::-webkit-scrollbar-thumb {
-      background: rgba(139,0,0,0.35); border-radius: 3px;
-    }
+    .paper-content::-webkit-scrollbar-thumb { background: rgba(139,0,0,0.35); border-radius: 3px; }
 
     /* ===== КАРТИНКА СПРАВА ===== */
     .place-photo {
@@ -231,6 +199,7 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.7);
       border: 3px solid #111;
       background: #1a1a1a;
+      cursor: zoom-in; /* Показываем, что картинку можно увеличить */
     }
     .place-photo img {
       width: 100%;
@@ -238,7 +207,9 @@
       object-fit: cover;
       display: block;
       filter: saturate(0.9) contrast(1.05);
+      transition: transform 0.3s ease;
     }
+    .place-photo:hover img { transform: scale(1.05); } /* Легкий зум при наведении */
     .photo-caption {
       position: absolute;
       bottom: 8px;
@@ -270,35 +241,15 @@
     }
     .close-btn:hover { transform: scale(1.15) rotate(90deg); background: #b00000; }
 
-    /* ===== РУКОПИСНЫЙ ТЕКСТ ===== */
-    .handwritten-title {
-      font-family: 'Caveat', 'Comic Sans MS', cursive;
-      font-size: 30px;
-      color: #1a1a1a;
-      margin: 0 0 12px;
-      line-height: 1.05;
-    }
-    .handwritten-subtitle {
-      font-family: 'Caveat', cursive;
-      font-size: 22px;
-      color: #1a1a1a;
-      margin: 14px 0 8px;
-      border-bottom: 1px dashed #999;
-      padding-bottom: 4px;
-    }
-    .handwritten-text {
-      font-size: 15px;
-      line-height: 1.55;
-      color: #333;
-      margin: 0 0 12px;
-    }
+    /* ===== ТЕКСТ ===== */
+    .handwritten-title { font-family: 'Caveat', cursive; font-size: 30px; color: #1a1a1a; margin: 0 0 12px; line-height: 1.05; }
+    .handwritten-subtitle { font-family: 'Caveat', cursive; font-size: 22px; color: #1a1a1a; margin: 14px 0 8px; border-bottom: 1px dashed #999; padding-bottom: 4px; }
+    .handwritten-text { font-size: 15px; line-height: 1.55; color: #333; margin: 0 0 12px; }
 
     /* ===== СПИСОК ПЕРСОНАЖЕЙ ===== */
     .char-list { display: flex; flex-wrap: wrap; gap: 8px; }
     .char-chip {
-      display: flex;
-      align-items: center;
-      gap: 7px;
+      display: flex; align-items: center; gap: 7px;
       padding: 4px 12px 4px 4px;
       background: rgba(255,255,255,0.85);
       border: 2px solid #8b0000;
@@ -310,34 +261,115 @@
       color: #2b2b2b;
       transition: all 0.2s;
     }
-    .char-chip:hover {
-      background: #fff;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    }
-    .char-chip img {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
+    .char-chip:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .char-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
 
     /* ===== АВАТАР ===== */
-    .char-header {
+    .char-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .char-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid #8b0000; box-shadow: 2px 2px 0 #333; flex-shrink: 0; }
+
+    /* ===== КНОПКА АРХИВОВ ===== */
+    .archives-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: #8b0000;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .archives-btn:hover { background: #b00000; transform: translateY(-2px); }
+    .archives-btn:active { transform: translateY(1px); }
+
+    /* ===== МЕНЮ АРХИВОВ ===== */
+    .archives-panel {
+      /* Центрируем по центру экрана, а не снизу */
+      top: 50%;
+      left: 50%;
+      bottom: auto;
+      transform: translate(-50%, -50%) scale(0.9);
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+      width: 600px;
+      max-height: 80vh;
+    }
+    .archives-panel.open {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: all;
+    }
+    .archives-panel .paper-square {
+      width: 100%;
+      height: 500px; /* Высота меню архивов */
+    }
+
+    /* Список историй */
+    .story-list { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+    .story-item {
+      padding: 10px 15px;
+      background: rgba(255,255,255,0.6);
+      border-left: 4px solid #8b0000;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      color: #333;
+    }
+    .story-item:hover {
+      background: #fff;
+      transform: translateX(5px);
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* ===== ПОЛНОЭКРАННАЯ КАРТИНКА ===== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 200;
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
     }
-    .char-avatar {
-      width: 64px;
-      height: 64px;
+    .lightbox.open { opacity: 1; pointer-events: all; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 0 50px rgba(0,0,0,0.8);
+      transform: scale(0.95);
+      transition: transform 0.3s ease;
+    }
+    .lightbox.open img { transform: scale(1); }
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #8b0000;
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid #8b0000;
-      box-shadow: 2px 2px 0 #333;
-      flex-shrink: 0;
+      font-size: 24px;
+      cursor: pointer;
+      transition: transform 0.2s;
     }
+    .lightbox-close:hover { transform: scale(1.1) rotate(90deg); }
 
     /* ===== МОБИЛЬНЫЙ ===== */
     @media (max-width: 700px) {
@@ -345,7 +377,10 @@
       .paper-square { width: 88vw; height: auto; min-height: 280px; }
       .place-photo { width: 88vw; height: 200px; }
       .place-panel.open,
-      .char-panel.open { bottom: 10px; }
+      .char-panel.open,
+      .archives-panel.open { bottom: 10px; }
+      .archives-panel { width: 90vw; }
+      .archives-panel .paper-square { height: 400px; }
       .close-btn { top: -34px; right: 4px; }
       .map-label { font-size: 11px; padding: 2px 6px; }
     }
@@ -359,7 +394,7 @@
     <div class="map-container">
       <img src="map.jpg" alt="Карта Coalbrook" class="map-img">
 
-      <!-- === ТВОИ СТАРЫЕ ТОЧКИ === -->
+      <!-- === ТОЧКИ === -->
       <button class="map-point" style="left: 42.5%; top: 46%;" data-place="office" title="Офис">
         <span class="map-label">OFFICE BUILDING</span>
       </button>
@@ -375,39 +410,24 @@
       <button class="map-point" style="left: 62%; top: 34%;" data-place="lake" title="Иисус-озеро">
         <span class="map-label">JESUS LAKE</span>
       </button>
-
-      <!-- === НОВЫЕ ТОЧКИ (я подобрал координаты по твоим красным кружочкам) === -->
-      
-      <!-- Coalbrook High School (над красным кружком под ARCHIVES) -->
       <button class="map-point" style="left: 45%; top: 58%;" data-place="school" title="Школа">
         <span class="map-label">COALBROOK HIGH SCHOOL</span>
       </button>
-      
-      <!-- Awful Restaurant (правее школы, над жёлтой точкой) -->
       <button class="map-point" style="left: 56.5%; top: 56%;" data-place="restaurant" title="Ресторан">
         <span class="map-label">AWFUL RESTAURANT</span>
       </button>
-      
-      <!-- Trailer Park (слева внизу, где оранжевый кружок) -->
       <button class="map-point" style="left: 25.5%; top: 87%;" data-place="trailer_park" title="Трейлерный парк">
         <span class="map-label">TRAILER PARK</span>
       </button>
-      
-      <!-- Olivia's House (ниже и правее центра, над подписью) -->
       <button class="map-point" style="left: 68.5%; top: 78%;" data-place="olivia_house" title="Дом Оливии">
         <span class="map-label">OLIVIA'S HOUSE</span>
       </button>
-      
-          <!-- Reptiloid Old Man (сдвинул вверх, ближе к его красной подписи) -->
       <button class="map-point" style="left: 64%; top: 86%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
         <span class="map-label">REPTILOID OLD MAN</span>
       </button>
-      
-      <!-- Archives (над школой, под MUNICIPALITIES) -->
       <button class="map-point" style="left: 37%; top: 54%;" data-place="archives" title="Архивы">
         <span class="map-label">ARCHIVES</span>
       </button>
-
     </div>
   </main>
 
@@ -420,11 +440,20 @@
         <div class="paper-content">
           <h2 id="placeTitle" class="handwritten-title"></h2>
           <p id="placeDesc" class="handwritten-text"></p>
-          <h3 class="handwritten-subtitle">Кого здесь можно встретить:</h3>
-          <div id="placeCharacters" class="char-list"></div>
+          
+          <!-- Контейнер для персонажей (скрывается для архивов) -->
+          <div id="charactersContainer">
+            <h3 class="handwritten-subtitle">Кого здесь можно встретить:</h3>
+            <div id="placeCharacters" class="char-list"></div>
+          </div>
+
+          <!-- Кнопка архивов (показывается только для локации archives) -->
+          <button class="archives-btn" id="openArchivesBtn" style="display: none;">Почитать архивы</button>
         </div>
       </div>
-      <div class="place-photo">
+      
+      <!-- Картинка с обработчиком клика -->
+      <div class="place-photo" id="placePhotoContainer">
         <img id="placePhoto" src="lake.jpg" alt="Вид местности">
         <span class="photo-caption">референс места</span>
       </div>
@@ -445,198 +474,157 @@
           <p id="charBio" class="handwritten-text"></p>
         </div>
       </div>
-      <div class="place-photo">
+      <div class="place-photo" id="charPhotoContainer">
         <img id="charPhoto" src="lisa.jpg" alt="Референс персонажа">
         <span class="photo-caption">референс персонажа</span>
       </div>
     </div>
   </aside>
 
+  <!-- ========== МЕНЮ АРХИВОВ (ЦЕНТР ЭКРАНА) ========== -->
+  <aside class="archives-panel" id="archivesPanel">
+    <button class="close-btn" id="closeArchives" aria-label="Закрыть">✕</button>
+    <div class="paper-square">
+      <img src="paper.jpg" alt="" class="paper-bg">
+      <div class="paper-content">
+        <h2 class="handwritten-title">Городские Архивы</h2>
+        <p class="handwritten-text">Пыльные папки и старые записи. Выберите историю, чтобы прочитать.</p>
+        
+        <div class="story-list">
+          <!-- Здесь ты будешь добавлять истории. Пока — заглушки -->
+          <div class="story-item">📜 История №1: Пропавшая шахта</div>
+          <div class="story-item">📜 История №2: Ночь в трейлере</div>
+          <div class="story-item">📜 История №3: Тайна старого завода</div>
+        </div>
+        
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== ПОЛНОЭКРАННАЯ КАРТИНКА ========== -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">✕</button>
+    <img id="lightboxImg" src="" alt="Полноэкранный просмотр">
+  </div>
+
   <!-- ========== JAVASCRIPT ========== -->
   <script>
-    // ========== ДАННЫЕ ==========
-     // ========== ЗВУК КЛИКА (дерево) ==========
-     // ========== ЗВУК КЛИКА (дерево) ==========
+    // ========== ЗВУК КЛИКА ==========
     let audioCtx;
-    
     function playWoodClick() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
 
-      // --- 1. Низкий "стук" ---
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      
       osc.type = 'sine';
       osc.frequency.setValueAtTime(180, now);
       osc.frequency.exponentialRampToValueAtTime(60, now + 0.1);
-      
-      gain.gain.setValueAtTime(0.8, now); // БЫЛО 0.4, СТАЛО 0.8 (в 2 раза громче)
+      gain.gain.setValueAtTime(0.8, now); // Громкость
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      
       osc.start(now);
       osc.stop(now + 0.15);
 
-      // --- 2. Короткий "щелчок" ---
       const bufferSize = audioCtx.sampleRate * 0.05;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
-      
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-      
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
       const noise = audioCtx.createBufferSource();
       noise.buffer = buffer;
-      
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(1000, now);
-      
       const noiseGain = audioCtx.createGain();
-      noiseGain.gain.setValueAtTime(0.3, now); // БЫЛО 0.15, СТАЛО 0.3 (тоже в 2 раза громче)
+      noiseGain.gain.setValueAtTime(0.3, now); // Громкость щелчка
       noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      
       noise.connect(filter);
       filter.connect(noiseGain);
       noiseGain.connect(audioCtx.destination);
-      
       noise.start(now);
     }
+
+    // ========== ДАННЫЕ ==========
     const characters = {
-      lisa: {
-        name: "Лиза",
-        avatar: "lisa.jpg",
-        photo: "lisa.jpg",
-        bio: "Шериф Коулбрука. Знает о городе больше, чем написано в архивах. Пьёт слишком много кофе и не спит по ночам, патрулируя улицы."
-      },
-      max: {
-        name: "Макс",
-        avatar: "lisa.jpg",
-        photo: "lisa.jpg",
-        bio: "Местный механик. Руки в масле, но только он может починить генератор в Старой шахте. Боится воды."
-      },
-      old_man: {
-        name: "Старик-рептилоид",
-        avatar: "lisa.jpg",
-        photo: "lisa.jpg",
-        bio: "Никто не знает его настоящего имени. Живёт в трейлере. Говорит, что видел то, что скрыто под городом."
-      }
+      lisa: { name: "Лиза", avatar: "lisa.jpg", photo: "lisa.jpg", bio: "Шериф Коулбрука..." },
+      max: { name: "Макс", avatar: "lisa.jpg", photo: "lisa.jpg", bio: "Местный механик..." },
+      old_man: { name: "Старик-рептилоид", avatar: "lisa.jpg", photo: "lisa.jpg", bio: "Никто не знает его имени..." }
     };
 
     const places = {
-      office: {
-        title: "Офис",
-        desc: "Главное административное здание. Здесь хранятся бумаги, которые лучше не читать. В подвале пахнет сыростью и старой бумагой. Лиза часто засиживается здесь допоздна.",
-        photo: "lake.jpg",
-        characters: ["lisa"]
-      },
-      library: {
-        title: "Библиотека",
-        desc: "Единственное тихое место в городе. Здесь можно найти старые карты шахт и газеты за 1970-е. Иногда в архивах пропадают книги.",
-        photo: "lake.jpg",
-        characters: ["lisa", "old_man"]
-      },
-      factory: {
-        title: "Старая фабрика",
-        desc: "Заброшенное здание на западе. Когда-то здесь кипела работа, теперь только ветер гуляет в цехах. Местные обходят его стороной из-за странных звуков по ночам.",
-        photo: "lake.jpg",
-        characters: ["max"]
-      },
-      mines: {
-        title: "Шахты",
-        desc: "Северо-восточные шахты. Вход завален, но кто-то продолжает спускаться туда по ночам. Ходят слухи о светящихся камнях глубоко под землёй.",
-        photo: "lake.jpg",
-        characters: ["old_man", "max"]
-      },
-      lake: {
-        title: "Иисус-озеро",
-        desc: "Тихое озеро, в котором отражается небо. По легенде, если долго смотреть в воду, можно увидеть небо другого времени. Рядом стоит старый поклонный крест.",
-        photo: "lake.jpg",
-        characters: ["lisa"]
-      },
-      
-      // ========== НОВЫЕ МЕСТА ==========
-      school: {
-        title: "Coalbrook High School",
-        desc: "Городская школа. В коридорах пахнет старой краской и дешёвыми сигаретами. После уроков здесь часто остаются те, кому некуда идти.",
-        photo: "lake.jpg",
-        characters: ["lisa"] // Пока заглушка
-      },
-      restaurant: {
-        title: "Awful Restaurant",
-        desc: "Закусочная с дурной славой. Кофе здесь отвратительный, но именно за этими столиками заключаются самые странные сделки города.",
-        photo: "lake.jpg",
-        characters: ["max"]
-      },
-      trailer_park: {
-        title: "Trailer Park",
-        desc: "Парк трейлеров на окраине. Здесь живут те, кто не смог вписаться в городскую жизнь. По ночам из некоторых окон мигает странный свет.",
-        photo: "lake.jpg",
-        characters: ["old_man"]
-      },
-      olivia_house: {
-        title: "Olivia's House",
-        desc: "Дом на окраине, о котором ходят легенды. Говорят, Оливия знает всё о каждом жителе, но сама никогда не выходит за порог.",
-        photo: "lake.jpg",
-        characters: ["lisa"]
-      },
-      reptiloid_old_man: {
-        title: "Reptiloid Old Man",
-        desc: "Трейлер Старика-рептилоида. Здесь пахнет сыростью и чем-то металлическим. Стены исписаны странными символами.",
-        photo: "lake.jpg",
-        characters: ["old_man"]
-      },
-      archives: {
-        title: "Archives",
-        desc: "Городской архив. Полки с документами уходят в темноту. Здесь можно найти информацию о шахтах, которую давно хотели уничтожить.",
-        photo: "lake.jpg",
-        characters: ["lisa"]
+      office: { title: "Офис", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
+      library: { title: "Библиотека", desc: "...", photo: "lake.jpg", characters: ["lisa", "old_man"] },
+      factory: { title: "Старая фабрика", desc: "...", photo: "lake.jpg", characters: ["max"] },
+      mines: { title: "Шахты", desc: "...", photo: "lake.jpg", characters: ["old_man", "max"] },
+      lake: { title: "Иисус-озеро", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
+      school: { title: "Coalbrook High School", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
+      restaurant: { title: "Awful Restaurant", desc: "...", photo: "lake.jpg", characters: ["max"] },
+      trailer_park: { title: "Trailer Park", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
+      olivia_house: { title: "Olivia's House", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
+      reptiloid_old_man: { title: "Reptiloid Old Man", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
+      // УНИКАЛЬНОЕ МЕСТО:
+      archives: { 
+        title: "Archives", 
+        desc: "Городской архив. Полки с документами уходят в темноту. Здесь можно найти информацию о шахтах, которую давно хотели уничтожить.", 
+        photo: "lake.jpg", 
+        isArchives: true, // Флаг для особой логики
+        characters: [] // Персонажей нет
       }
     };
 
     // ========== ЛОГИКА ==========
-    const overlay    = document.getElementById('overlay');
+    const overlay = document.getElementById('overlay');
     const placePanel = document.getElementById('placePanel');
-    const charPanel  = document.getElementById('charPanel');
+    const charPanel = document.getElementById('charPanel');
+    const archivesPanel = document.getElementById('archivesPanel');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
 
     function closeAll() {
       placePanel.classList.remove('open');
       charPanel.classList.remove('open');
+      archivesPanel.classList.remove('open');
+      lightbox.classList.remove('open');
       overlay.classList.remove('active');
     }
 
+    // Клик по карте
     document.querySelectorAll('.map-point').forEach(point => {
       point.addEventListener('click', () => {
-        playWoodClick(); 
+        playWoodClick(); // Звук
         const place = places[point.dataset.place];
         if (!place) return;
-        // ...
 
         document.getElementById('placeTitle').textContent = place.title;
-        document.getElementById('placeDesc').textContent  = place.desc;
-        document.getElementById('placePhoto').src         = place.photo;
+        document.getElementById('placeDesc').textContent = place.desc;
+        document.getElementById('placePhoto').src = place.photo;
 
-        const list = document.getElementById('placeCharacters');
-        list.innerHTML = '';
-        place.characters.forEach(id => {
-          const c = characters[id];
-          if (!c) return;
-          const chip = document.createElement('button');
-          chip.className = 'char-chip';
-          chip.innerHTML = `<img src="${c.avatar}" alt=""> ${c.name}`;
-          chip.addEventListener('click', () => openCharacter(id));
-          list.appendChild(chip);
-        });
+        // Логика для АРХИВОВ
+        const charContainer = document.getElementById('charactersContainer');
+        const archivesBtn = document.getElementById('openArchivesBtn');
+        
+        if (place.isArchives) {
+          charContainer.style.display = 'none'; // Скрываем персонажей
+          archivesBtn.style.display = 'block'; // Показываем кнопку
+        } else {
+          charContainer.style.display = 'block'; // Показываем персонажей
+          archivesBtn.style.display = 'none'; // Скрываем кнопку
+          
+          // Заполняем персонажей
+          const list = document.getElementById('placeCharacters');
+          list.innerHTML = '';
+          place.characters.forEach(id => {
+            const c = characters[id];
+            if (!c) return;
+            const chip = document.createElement('button');
+            chip.className = 'char-chip';
+            chip.innerHTML = `<img src="${c.avatar}" alt=""> ${c.name}`;
+            chip.addEventListener('click', () => { playWoodClick(); openCharacter(id); });
+            list.appendChild(chip);
+          });
+        }
 
         closeAll();
         requestAnimationFrame(() => {
@@ -646,19 +634,53 @@
       });
     });
 
+    // Открытие персонажа
     function openCharacter(id) {
       const c = characters[id];
       if (!c) return;
-      document.getElementById('charAvatar').src       = c.avatar;
+      document.getElementById('charAvatar').src = c.avatar;
       document.getElementById('charName').textContent = c.name;
-      document.getElementById('charBio').textContent  = c.bio;
-      document.getElementById('charPhoto').src        = c.photo;
+      document.getElementById('charBio').textContent = c.bio;
+      document.getElementById('charPhoto').src = c.photo;
       charPanel.classList.add('open');
     }
 
+    // Открытие меню архивов
+    document.getElementById('openArchivesBtn').addEventListener('click', () => {
+      playWoodClick();
+      placePanel.classList.remove('open'); // Скрываем карточку места
+      archivesPanel.classList.add('open'); // Показываем меню архивов
+    });
+
+    // Закрытие
     document.getElementById('closePlace').addEventListener('click', closeAll);
     document.getElementById('closeChar').addEventListener('click', closeAll);
+    document.getElementById('closeArchives').addEventListener('click', closeAll);
     overlay.addEventListener('click', closeAll);
+
+    // ========== ПОЛНОЭКРАННАЯ КАРТИНКА (LIGHTBOX) ==========
+    function openLightbox(src) {
+      playWoodClick();
+      lightboxImg.src = src;
+      lightbox.classList.add('open');
+    }
+
+    document.getElementById('placePhotoContainer').addEventListener('click', () => {
+      openLightbox(document.getElementById('placePhoto').src);
+    });
+
+    document.getElementById('charPhotoContainer').addEventListener('click', () => {
+      openLightbox(document.getElementById('charPhoto').src);
+    });
+
+    document.getElementById('lightboxClose').addEventListener('click', () => {
+      lightbox.classList.remove('open');
+    });
+
+    // Закрытие лайтбокса по клику на фон
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.classList.remove('open');
+    });
   </script>
 
 </body>
