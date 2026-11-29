@@ -97,7 +97,7 @@
     .map-label {
       display: inline-block;
       font-family: 'Arial Black', Impact, sans-serif;
-      font-size: 16px;
+      font-size: 14px; /* Чуть уменьшил, чтобы подписи не слипались */
       font-weight: 900;
       color: #fff;
       text-transform: uppercase;
@@ -110,7 +110,7 @@
          2px  2px 0 #000,
          0 0 10px rgba(0,0,0,0.8);
       background: rgba(0, 0, 0, 0.4);
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 3px;
       border: 2px solid transparent;
       transition: all 0.2s ease;
@@ -347,7 +347,7 @@
       .place-panel.open,
       .char-panel.open { bottom: 10px; }
       .close-btn { top: -34px; right: 4px; }
-      .map-label { font-size: 12px; padding: 2px 6px; }
+      .map-label { font-size: 11px; padding: 2px 6px; }
     }
   </style>
 </head>
@@ -359,30 +359,55 @@
     <div class="map-container">
       <img src="map.jpg" alt="Карта Coalbrook" class="map-img">
 
-      <!-- Офис -->
+      <!-- === ТВОИ СТАРЫЕ ТОЧКИ === -->
       <button class="map-point" style="left: 42.5%; top: 46%;" data-place="office" title="Офис">
         <span class="map-label">OFFICE BUILDING</span>
       </button>
-      
-      <!-- Библиотека -->
       <button class="map-point" style="left: 32%; top: 79%;" data-place="library" title="Библиотека">
         <span class="map-label">LIBRARY</span>
       </button>
-      
-      <!-- Старая фабрика -->
       <button class="map-point" style="left: 5%; top: 46%;" data-place="factory" title="Старая фабрика">
         <span class="map-label">OLD FACTORY</span>
       </button>
-      
-      <!-- Шахты -->
       <button class="map-point" style="left: 92%; top: 25%;" data-place="mines" title="Шахты">
         <span class="map-label">MINES</span>
       </button>
-      
-      <!-- Иисус-озеро -->
       <button class="map-point" style="left: 62%; top: 34%;" data-place="lake" title="Иисус-озеро">
         <span class="map-label">JESUS LAKE</span>
       </button>
+
+      <!-- === НОВЫЕ ТОЧКИ (я подобрал координаты по твоим красным кружочкам) === -->
+      
+      <!-- Coalbrook High School (над красным кружком под ARCHIVES) -->
+      <button class="map-point" style="left: 45%; top: 58%;" data-place="school" title="Школа">
+        <span class="map-label">COALBROOK HIGH SCHOOL</span>
+      </button>
+      
+      <!-- Awful Restaurant (правее школы, над жёлтой точкой) -->
+      <button class="map-point" style="left: 56.5%; top: 56%;" data-place="restaurant" title="Ресторан">
+        <span class="map-label">AWFUL RESTAURANT</span>
+      </button>
+      
+      <!-- Trailer Park (слева внизу, где оранжевый кружок) -->
+      <button class="map-point" style="left: 25.5%; top: 87%;" data-place="trailer_park" title="Трейлерный парк">
+        <span class="map-label">TRAILER PARK</span>
+      </button>
+      
+      <!-- Olivia's House (ниже и правее центра, над подписью) -->
+      <button class="map-point" style="left: 68.5%; top: 78%;" data-place="olivia_house" title="Дом Оливии">
+        <span class="map-label">OLIVIA'S HOUSE</span>
+      </button>
+      
+      <!-- Reptiloid Old Man (в самом низу по центру) -->
+      <button class="map-point" style="left: 62.5%; top: 93%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
+        <span class="map-label">REPTILOID OLD MAN</span>
+      </button>
+      
+      <!-- Archives (над школой, под MUNICIPALITIES) -->
+      <button class="map-point" style="left: 37%; top: 54%;" data-place="archives" title="Архивы">
+        <span class="map-label">ARCHIVES</span>
+      </button>
+
     </div>
   </main>
 
@@ -479,6 +504,44 @@
       lake: {
         title: "Иисус-озеро",
         desc: "Тихое озеро, в котором отражается небо. По легенде, если долго смотреть в воду, можно увидеть небо другого времени. Рядом стоит старый поклонный крест.",
+        photo: "lake.jpg",
+        characters: ["lisa"]
+      },
+      
+      // ========== НОВЫЕ МЕСТА ==========
+      school: {
+        title: "Coalbrook High School",
+        desc: "Городская школа. В коридорах пахнет старой краской и дешёвыми сигаретами. После уроков здесь часто остаются те, кому некуда идти.",
+        photo: "lake.jpg",
+        characters: ["lisa"] // Пока заглушка
+      },
+      restaurant: {
+        title: "Awful Restaurant",
+        desc: "Закусочная с дурной славой. Кофе здесь отвратительный, но именно за этими столиками заключаются самые странные сделки города.",
+        photo: "lake.jpg",
+        characters: ["max"]
+      },
+      trailer_park: {
+        title: "Trailer Park",
+        desc: "Парк трейлеров на окраине. Здесь живут те, кто не смог вписаться в городскую жизнь. По ночам из некоторых окон мигает странный свет.",
+        photo: "lake.jpg",
+        characters: ["old_man"]
+      },
+      olivia_house: {
+        title: "Olivia's House",
+        desc: "Дом на окраине, о котором ходят легенды. Говорят, Оливия знает всё о каждом жителе, но сама никогда не выходит за порог.",
+        photo: "lake.jpg",
+        characters: ["lisa"]
+      },
+      reptiloid_old_man: {
+        title: "Reptiloid Old Man",
+        desc: "Трейлер Старика-рептилоида. Здесь пахнет сыростью и чем-то металлическим. Стены исписаны странными символами.",
+        photo: "lake.jpg",
+        characters: ["old_man"]
+      },
+      archives: {
+        title: "Archives",
+        desc: "Городской архив. Полки с документами уходят в темноту. Здесь можно найти информацию о шахтах, которую давно хотели уничтожить.",
         photo: "lake.jpg",
         characters: ["lisa"]
       }
