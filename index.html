@@ -1,753 +1,362 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>...</title>
-<style>
-    /* PNG-досье внутри модалки */
-  .chapter-body img {
-    max-width: 100%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-  }
-  :root {
-    --bg: #0d0b0e;
-    --ink: #cfc6c9;
-    --dim: #6b6166;
-    --accent: #8b1e2d;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: var(--bg);
-  color: var(--ink);
-  font-family: Georgia, 'Times New Roman', serif;
-  line-height: 1.8;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-}
-  body.loaded { opacity: 1; }
-
-  /* --- Прелоадер с розой --- */
-  #preloader {
-     position: fixed;
-  inset: 0;
-  background: var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  transition: opacity 1s ease;
-  isolation: isolate;
-}
-  #preloader.hide { opacity: 0; pointer-events: none; }
-  #preloader img {
-    width: 180px;
-    filter: grayscale(40%) brightness(0.9);
-    animation: breathe 3s ease-in-out infinite;
-  }
-  @keyframes breathe {
-    0%, 100% { opacity: 0.5; transform: scale(0.98); }
-    50%      { opacity: 1;   transform: scale(1.02); }
-  }
-
-  /* --- Контент --- */
-  main {
-    max-width: 640px;
-    width: 100%;
-  }
-  h1 {
-    font-size: 1.4rem;
-    font-weight: normal;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--dim);
-    margin-bottom: 3rem;
-    text-align: center;
-  }
-  .chapter {
-    font-size: 1.05rem;
-    color: var(--ink);
-    white-space: pre-line;
-  }
-
-  /* --- Пасхалки --- */
-  .secret {
-    color: inherit;
-    cursor: pointer;
-    transition: color 0.4s ease;
-    /* никакого подчёркивания — незаметно */
-  }
-  .secret:hover { color: var(--accent); }
-  .secret.found {
-    color: var(--accent);
-    text-shadow: 0 0 12px rgba(139, 30, 45, 0.6);
-  }
-
-  /* Скрытая всплывашка */
-  #secret-box {
-    position: fixed;
-    bottom: 2rem;
-    left: 50%;
-    transform: translate(-50%, 2rem);
-    background: #141016;
-    border: 1px solid var(--accent);
-    padding: 1rem 1.5rem;
-    font-style: italic;
-    color: var(--ink);
-    max-width: 90%;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.6s ease;
-    font-size: 0.95rem;
-  }
-  #secret-box.show {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-   /* ===== Меню ===== */
-  #menu {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    display: flex;
-    justify-content: center;
-    gap: 2rem;
-    padding: 1.2rem 1rem;
-    background: linear-gradient(to bottom, rgba(13,11,14,0.95), rgba(13,11,14,0));
-    z-index: 50;
-  }
-  #menu button {
-    background: none;
-    border: none;
-    color: var(--dim);
-    font-family: inherit;
-    font-size: 0.8rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    cursor: pointer;
-    padding: 0.3rem 0;
-    transition: color 0.4s ease;
-  }
-  #menu button:hover { color: var(--ink); }
-  #menu button.active { color: var(--accent); }
-
-  /* ===== Переключение разделов ===== */
-  .tab { display: none; }
-  .tab.active { display: block; animation: fadeTab 0.7s ease; }
-  @keyframes fadeTab {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ===== Карточки персонажей ===== */
-  .dossier-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1.2rem;
-    margin-top: 2rem;
-  }
-  .dossier-card {
-    background: #141016;
-    border: 1px solid #241c26;
-    color: var(--ink);
-    font-family: inherit;
-    text-align: left;
-    padding: 1.4rem 1.2rem;
-    cursor: pointer;
-    transition: all 0.4s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-  .dossier-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(139,30,45,0.15);
-  }
-  .card-name { font-size: 1rem; letter-spacing: 0.05em; }
-  .card-hint {
-    font-size: 0.7rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-
-  /* ===== Ссылки ===== */
-  .links-list { list-style: none; margin-top: 2rem; }
-  .links-list li { margin-bottom: 1rem; }
-  .links-list a {
-    color: var(--ink);
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: all 0.3s ease;
-    font-size: 1.05rem;
-  }
-  .links-list a:hover {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-
-  /* ===== Модалка досье ===== */
-  #dossier-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(5,4,6,0.9);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.5s ease;
-    z-index: 200;
-  }
-  #dossier-modal.show {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .dossier-sheet {
-    position: relative;
-    background: #1a141b;
-    border: 1px solid #2c212e;
-    max-width: 720px;
-    width: 100%;
-    max-height: 85vh;
-    overflow: auto;
-    padding: 2rem;
-    display: grid;
-    grid-template-columns: 180px 1fr;
-    gap: 2rem;
-    transform: scale(0.96);
-    transition: transform 0.5s ease;
-  }
-  #dossier-modal.show .dossier-sheet {
-    transform: scale(1);
-  }
-
-  /* Портрет — сначала появляется маленьким */
-  .dossier-portrait {
-    align-self: start;
-  }
-  .dossier-portrait img {
-    width: 100%;
-    display: block;
-    filter: grayscale(30%) contrast(1.05);
-    border: 1px solid #2c212e;
-    opacity: 0;
-    transform: scale(0.6);
-    animation: portraitReveal 0.9s ease 0.2s forwards;
-  }
-  @keyframes portraitReveal {
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  /* Бланк — фон проявляется позже портрета */
-  .dossier-body {
-    position: relative;
-    padding: 1rem 1rem 1rem 0;
-  }
-  .dossier-body::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      repeating-linear-gradient(to bottom, transparent 0 1.9em, #2c212e 1.9em calc(1.9em + 1px));
-    opacity: 0;
-    animation: sheetReveal 1.2s ease 0.6s forwards;
-    pointer-events: none;
-    z-index: 0;
-  }
-  @keyframes sheetReveal {
-    to { opacity: 0.35; }
-  }
-  .dossier-stamp,
-  .dossier-body h2,
-  .dossier-text {
-    position: relative;
-    z-index: 1;
-  }
-  .dossier-stamp {
-    font-size: 0.7rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 0.6rem;
-    opacity: 0;
-    animation: fadeUp 0.6s ease 0.7s forwards;
-  }
-  .dossier-body h2 {
-    font-size: 1.3rem;
-    font-weight: normal;
-    letter-spacing: 0.15em;
-    margin-bottom: 1.2rem;
-    opacity: 0;
-    animation: fadeUp 0.6s ease 0.85s forwards;
-  }
-  .dossier-text {
-    font-size: 0.98rem;
-    line-height: 2;
-    white-space: pre-line;
-    color: var(--ink);
-    opacity: 0;
-    animation: fadeUp 0.8s ease 1s forwards;
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  #dossier-close {
-    position: absolute;
-    top: 0.6rem; right: 0.9rem;
-    background: none; border: none;
-    color: var(--dim);
-    font-size: 1.6rem;
-    cursor: pointer;
-    transition: color 0.3s ease;
-    z-index: 2;
-  }
-  #dossier-close:hover { color: var(--accent); }
-
-  /* Адаптив */
-  /* ===== Список глав ===== */
-  .chapter-list {
-    list-style: none;
-    margin-top: 2rem;
-    border-top: 1px solid #241c26;
-  }
-  .chapter-list li {
-    border-bottom: 1px solid #241c26;
-  }
-  .chapter-link,
-  .character-link {
-    display: flex;
-    align-items: baseline;
-    gap: 1.2rem;
-    width: 100%;
-    background: none;
-    border: none;
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 1.05rem;
-    text-align: left;
-    padding: 1rem 0.4rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-  .chapter-link:hover,
-  .character-link:hover {
-    color: var(--accent);
-    padding-left: 1rem;
-  }
-  .chapter-index {
-    font-size: 0.75rem;
-    letter-spacing: 0.2em;
-    color: var(--dim);
-    min-width: 2.2em;
-  }
-  .chapter-title { letter-spacing: 0.05em; }
-
-  /* ===== Модалка главы ===== */
-  #chapter-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(5,4,6,0.92);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.5s ease;
-    z-index: 200;
-  }
-  #chapter-modal.show { opacity: 1; pointer-events: auto; }
-  .chapter-sheet {
-    position: relative;
-    background: #1a141b;
-    border: 1px solid #2c212e;
-    max-width: 680px;
-    width: 100%;
-    max-height: 85vh;
-    overflow: auto;
-    padding: 2.5rem 2rem;
-    transform: scale(0.96);
-    transition: transform 0.5s ease;
-  }
-  #chapter-modal.show .chapter-sheet { transform: scale(1); }
-  .chapter-sheet h2 {
-    font-size: 1.2rem;
-    font-weight: normal;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--dim);
-    margin-bottom: 1.8rem;
-    text-align: center;
-  }
- .chapter-body {
-  font-size: 1.02rem;
-  line-height: 2;
-  white-space: pre-line;
-  color: var(--ink);
-  }
-  /* Газета внутри модалки — не наследует стили главы */
-.chapter-body .np-wrap,
-.chapter-body .np-wrap * {
-  color: #000;
-  line-height: initial;
-  white-space: normal;
-  font-size: initial;
-}
-.chapter-body .np-wrap {
-  font-size: 12px;
-  line-height: 14px;
-  white-space: normal;
-}
-  #chapter-close {
-    position: absolute;
-    top: 0.6rem; right: 0.9rem;
-    background: none; border: none;
-    color: var(--dim);
-    font-size: 1.6rem;
-    cursor: pointer;
-    transition: color 0.3s ease;
-  }
-  #chapter-close:hover { color: var(--accent); }
-   /* ===== Главное ===== */
-  .home-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-    margin-top: 1rem;
-  }
-  .home-image {
-    cursor: pointer;
-    transition: transform 0.6s ease, filter 0.6s ease;
-    filter: grayscale(15%) brightness(0.95);
-    max-width: 420px;
-    width: 100%;
-  }
-  .home-image:hover {
-    transform: scale(1.02);
-    filter: grayscale(0%) brightness(1);
-  }
-  .home-image img {
-    width: 100%;
-    display: block;
-    border: 1px solid #2c212e;
-  }
-  .home-caption {
-    font-size: 0.75rem;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--dim);
-    font-style: italic;
-  }
-  @media (max-width: 620px) {
-    #menu { gap: 1rem; }
-    #menu button { font-size: 0.7rem; letter-spacing: 0.15em; }
-    .dossier-sheet {
-      grid-template-columns: 1fr;
-      padding: 1.5rem;
-    }
-    .dossier-portrait { max-width: 140px; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <title>Coalbrook — Interactive Map</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<main>
- <nav id="menu">
-  <button data-tab="home" class="active">Главное</button>
-  <button data-tab="characters">Персонажи</button>
-  <button data-tab="chapters" class="active">Главы</button>
-  <button data-tab="links">Ссылки</button>
-</nav>
+  <!-- Затемнение фона, когда открыта карточка -->
+  <div class="overlay" id="overlay"></div>
 
-  <!-- ===== ГЛАВНОЕ ===== -->
-<section id="home" class="tab active">
-  <div class="home-wrap">
-    <div class="home-image">
-      <img src="main.jpg" alt="">
-    </div>
-    <p class="home-caption">нажми на изображение, чтобы войти</p>
+  <div class="map-container">
+    <img src="map.png" alt="Карта Coalbrook" class="map-img">
+
+    <!-- Точки на карте. left/top в процентах. Я примерно рассчитал для основных мест -->
+    <!-- Офис -->
+    <button class="map-point" style="left: 42.5%; top: 46%;" data-place="office">🏢</button>
+    <!-- Библиотека -->
+    <button class="map-point" style="left: 32%; top: 79%;" data-place="library">📚</button>
+    <!-- Старая фабрика -->
+    <button class="map-point" style="left: 5%; top: 46%;" data-place="factory">🏭</button>
+    <!-- Шахты -->
+    <button class="map-point" style="left: 92%; top: 25%;" data-place="mines">⛏️</button>
+    <!-- Иисус-озеро -->
+    <button class="map-point" style="left: 62%; top: 34%;" data-place="lake">💧</button>
   </div>
-</section>
-  
-  <!-- ===== ГЛАВЫ ===== -->
-<section id="chapters" class="tab active">
-  <h1>Главы</h1>
-  <div id="chapters-container"></div>
-</section>
 
-  <!-- ===== ПЕРСОНАЖИ ===== -->
-  <section id="characters" class="tab">
-  <h1>Персонажи</h1>
-  <div id="characters-container" class="dossier-grid"></div>
-</section>
-
-  <!-- ===== ССЫЛКИ ===== -->
-  <section id="links" class="tab">
-    <h1>Ссылки</h1>
-    <ul class="links-list">
-      <li><a href="https://t.me/@dukhchai" target="_blank" rel="noopener">Telegram</a></li>
-       <li><a href="https://vk.ru/grafpavlincheg" target="_blank" rel="noopener">группа вк</a></li>
-      <li><a href="https://vk.ru/teatime111" target="_blank" rel="noopener">связь, брат</a></li>
-      <!-- добавляй свои -->
-    </ul>
-  </section>
-</main>
-
-<!-- ===== МОДАЛКА ДОСЬЕ ===== -->
-<div id="dossier-modal">
-  <div class="dossier-sheet">
-    <div class="dossier-portrait">
-      <img id="dossier-img" src="" alt="">
+  <!-- Карточка места (тетрадный лист) -->
+  <aside class="slide-card" id="placeCard">
+    <button class="close-btn" id="closePlace">✕</button>
+    <img src="paper.png" alt="Тетрадный лист" class="paper-bg">
+    <div class="card-content">
+      <h2 id="placeTitle" class="handwritten-title"></h2>
+      <p id="placeDesc" class="handwritten-text"></p>
+      
+      <h3 class="handwritten-subtitle">Кого здесь можно встретить:</h3>
+      <div id="placeCharacters" class="char-list"></div>
     </div>
-    <div class="dossier-body">
-      <div class="dossier-stamp" id="dossier-file"></div>
-      <h2 id="dossier-name"></h2>
-      <div class="dossier-text" id="dossier-text"></div>
+  </aside>
+
+  <!-- Анкета персонажа -->
+  <aside class="slide-card" id="charCard">
+    <button class="close-btn" id="closeChar">✕</button>
+    <img src="paper.png" alt="Тетрадный лист" class="paper-bg">
+    <div class="card-content">
+      <div class="char-header">
+        <img id="charAvatar" class="char-avatar" src="" alt="">
+        <h2 id="charName" class="handwritten-title"></h2>
+      </div>
+      <p id="charBio" class="handwritten-text"></p>
     </div>
-    <button id="dossier-close" aria-label="закрыть">×</button>
-  </div>
-</div>
-  <!-- ===== МОДАЛКА ГЛАВЫ ===== -->
-<div id="chapter-modal">
-  <div class="chapter-sheet">
-    <button id="chapter-close" aria-label="закрыть">×</button>
-    <h2 id="chapter-modal-title"></h2>
-    <div class="chapter-body" id="chapter-modal-body"></div>
-  </div>
-</div>
+  </aside>
 
-<div id="secret-box"></div>
-
-<div id="preloader">
-  <img src="rose.png" alt="">
-</div>
-<script>
-// Прелоадер
-  setTimeout(() => {
-    document.getElementById('preloader').classList.add('hide');
-    document.body.classList.add('loaded');
-  }, 3500);
-
-  // Пасхалки
-  function attachSecrets() {
-    const box = document.getElementById('secret-box');
-    let hideTimer;
-    document.querySelectorAll('.secret:not(.bound)').forEach(el => {
-      el.classList.add('bound');
-      el.addEventListener('click', () => {
-        box.textContent = el.dataset.secret;
-        box.classList.add('show');
-        el.classList.add('found');
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(() => box.classList.remove('show'), 5000);
-      });
-    });
-  }
-
-  // Навигация
-  document.querySelectorAll('#menu button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#menu button').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.tab).classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  });
-
-  // Досье
-  const modal  = document.getElementById('dossier-modal');
-  const imgEl  = document.getElementById('dossier-img');
-  const nameEl = document.getElementById('dossier-name');
-  const fileEl = document.getElementById('dossier-file');
-  const textEl = document.getElementById('dossier-text');
-
-  document.addEventListener('click', (e) => {
-    const card = e.target.closest('.dossier-card');
-    if (!card) return;
-    imgEl.src = card.dataset.portrait;
-    imgEl.alt = card.dataset.name;
-    nameEl.textContent = card.dataset.name;
-    fileEl.textContent = card.dataset.file || '';
-    textEl.textContent = card.dataset.text || 'Текст досье ещё не написан.';
-    modal.classList.remove('show');
-    void modal.offsetWidth;
-    modal.classList.add('show');
-  });
-
-  function closeModal() { modal.classList.remove('show'); }
-  document.getElementById('dossier-close').addEventListener('click', closeModal);
-  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-  // Списки
-const chapters = [
-  { title: "Глава I", file: "data/chapters/chapter-01.html" },
-  { title: "ukfdf11",  file: "data/chapters/newspaper.html" },
-  ];
-  const characters = [
-   { name: "матвей", image: "data/characters/dossier-01.jpg" },
-  ];
-
-  // Заглушка
-  function showPlaceholder(container, text) {
-    const tag = container.tagName === 'UL' ? 'li' : 'div';
-    const el = document.createElement(tag);
-    el.className = 'placeholder';
-    el.textContent = text;
-    container.appendChild(el);
-  }
-
-  // Главы
-async function loadChapters() {
-  const box = document.getElementById('chapters-container');
-  box.innerHTML = '';
-
-  if (chapters.length === 0) {
-    showPlaceholder(box, 'Главы ещё не написаны. Первая появится здесь.');
-    return;
-  }
-
-  const list = document.createElement('ul');
-  list.className = 'chapter-list';
-
-  chapters.forEach((ch, i) => {
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.className = 'chapter-link';
-    btn.dataset.file = ch.file;
-    btn.dataset.title = ch.title;
-    btn.innerHTML =
-      '<span class="chapter-index">' + String(i + 1).padStart(2, '0') + '</span>' +
-      '<span class="chapter-title">' + ch.title + '</span>';
-    li.appendChild(btn);
-    list.appendChild(li);
-  });
-
-  box.appendChild(list);
-}
-
-  // Персонажи
-  function loadCharacters() {
-  const box = document.getElementById('characters-container');
-  box.innerHTML = '';
-
-  if (characters.length === 0) {
-    showPlaceholder(box, 'Досье ещё не открыты.');
-    return;
-  }
-
-  const list = document.createElement('ul');
-  list.className = 'chapter-list';
-
-  characters.forEach((c, i) => {
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.className = 'character-link';
-    btn.dataset.image = c.image;
-    btn.dataset.title = c.name;
-    btn.innerHTML =
-      '<span class="chapter-index">' + String(i + 1).padStart(2, '0') + '</span>' +
-      '<span class="chapter-title">' + c.name + '</span>';
-    li.appendChild(btn);
-    list.appendChild(li);
-  });
-
-  box.appendChild(list);
-  }
-
-  // Открытие главы
-  const chapModal = document.getElementById('chapter-modal');
-  const chapTitle = document.getElementById('chapter-modal-title');
-  const chapBody  = document.getElementById('chapter-modal-body');
-
-  document.addEventListener('click', async (e) => {
-    const link = e.target.closest('.chapter-link');
-    if (!link) return;
-
-    chapTitle.textContent = link.dataset.title;
-    chapBody.innerHTML = '<em>загрузка...</em>';
-    chapModal.classList.remove('show');
-    void chapModal.offsetWidth;
-    chapModal.classList.add('show');
-
-    try {
-      const res = await fetch(link.dataset.file);
-      if (!res.ok) throw new Error(res.status);
-      chapBody.innerHTML = await res.text();
-      attachSecrets();
-    } catch (err) {
-      chapBody.textContent = 'Не удалось загрузить главу.';
-      console.warn(err);
-    }
-  });
-
-  document.getElementById('chapter-close').addEventListener('click', () => {
-    chapModal.classList.remove('show');
-  });
-  chapModal.addEventListener('click', e => {
-    if (e.target === chapModal) chapModal.classList.remove('show');
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') chapModal.classList.remove('show');
-  });
-
-  // Открытие досье персонажа (PNG)
-  document.addEventListener('click', async (e) => {
-    const link = e.target.closest('.character-link');
-    if (!link) return;
-
-    chapTitle.textContent = link.dataset.title;
-    chapBody.innerHTML = '<em>загрузка...</em>';
-    chapModal.classList.remove('show');
-    void chapModal.offsetWidth;
-    chapModal.classList.add('show');
-
-    try {
-      const img = new Image();
-      img.src = link.dataset.image;
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = () => reject(new Error('404'));
-      });
-      chapBody.innerHTML = '';
-      chapBody.appendChild(img);
-      img.style.maxWidth = '100%';
-      img.style.display = 'block';
-      img.style.margin = '0 auto';
-    } catch (err) {
-      chapBody.textContent = 'Не удалось загрузить досье.';
-      console.warn(err);
-    }
-  });
-   // Клик по картинке на входе → переход к главам
-  const homeImage = document.querySelector('.home-image');
-  if (homeImage) {
-    homeImage.addEventListener('click', () => {
-      document.querySelectorAll('#menu button').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelector('#menu button[data-tab="chapters"]').classList.add('active');
-      document.getElementById('chapters').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }
-  // Вызовы
-  loadChapters();
-  loadCharacters();
-  attachSecrets();
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
+/* Базовые настройки */
+body {
+  margin: 0;
+  font-family: 'Courier New', Courier, monospace; /* Шрифт печатной машинки */
+  background: #1a1a1a;
+  overflow-x: hidden;
+  color: #2b2b2b;
+}
+
+/* Карта */
+.map-container {
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+  line-height: 0; /* Убирает отступ под картинкой */
+}
+.map-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Точки на карте */
+.map-point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid transparent; /* Сделаем невидимыми, чтобы не портить карту */
+  border-radius: 50%;
+  width: 50px; 
+  height: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0.7;
+}
+.map-point:hover {
+  background: rgba(255, 255, 255, 0.4);
+  border-color: #ff0000; /* Красная обводка при наведении, как маркер */
+  transform: translate(-50%, -50%) scale(1.2);
+  opacity: 1;
+  box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+}
+
+/* Затемнение фона */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px); /* Легкое размытие */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  z-index: 50;
+}
+.overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Выезжающие карточки */
+.slide-card {
+  position: fixed;
+  top: 0; 
+  right: -500px; /* Спрятана справа */
+  width: 450px;
+  max-width: 90vw;
+  height: 100vh;
+  transition: right 0.5s cubic-bezier(0.25, 1, 0.5, 1); /* Плавный выезд */
+  z-index: 100;
+  padding: 15px;
+  box-sizing: border-box;
+}
+.slide-card.open { 
+  right: 0; 
+}
+
+/* Фон тетрадного листа */
+.paper-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  filter: drop-shadow(-5px 5px 15px rgba(0,0,0,0.5)); /* Тень от листа */
+}
+
+/* Контент на листе */
+.card-content {
+  position: relative;
+  z-index: 2;
+  padding: 40px 35px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* Кнопка закрытия */
+.close-btn {
+  position: absolute;
+  top: 20px; 
+  right: 25px;
+  z-index: 3;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #8b0000;
+  font-weight: bold;
+  transition: transform 0.2s;
+}
+.close-btn:hover { transform: scale(1.2); }
+
+/* Стилизация текста "от руки" */
+.handwritten-title {
+  font-family: 'Caveat', 'Comic Sans MS', cursive; /* Добавь в head шрифт Caveat из Google Fonts, если хочешь */
+  font-size: 32px;
+  color: #1a1a1a;
+  margin-top: 0;
+  margin-bottom: 15px;
+  line-height: 1.1;
+}
+
+.handwritten-subtitle {
+  font-family: 'Caveat', 'Comic Sans MS', cursive;
+  font-size: 24px;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed #999;
+  padding-bottom: 5px;
+}
+
+.handwritten-text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+/* Список персонажей в карточке */
+.char-list { 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 10px; 
+}
+
+.char-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 5px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 2px solid #8b0000; /* Красная рамка маркером */
+  border-radius: 30px;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.char-chip:hover { 
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.char-chip img {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #ccc;
+}
+
+/* Аватар в анкете */
+.char-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.char-avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #8b0000;
+  box-shadow: 2px 2px 0 #333; /* Жесткая тень для стиля */
+}
+
+/* Скроллбар, чтобы был тонким */
+.card-content::-webkit-scrollbar { width: 6px; }
+.card-content::-webkit-scrollbar-thumb { background: rgba(139, 0, 0, 0.3); border-radius: 3px; }
+
+// ========== НАСТРОЙКА ДАННЫХ ==========
+// Заполняй эти объекты своими персонажами и локациями
+
+const characters = {
+  lisa: {
+    name: "Лиза",
+    avatar: "lisa.png", 
+    bio: "Шериф Коулбрука. Знает о городе больше, чем написано в архивах. Пьет слишком много кофе и не спит по ночам, патрулируя улицы."
+  },
+  max: {
+    name: "Макс",
+    avatar: "max.png",
+    bio: "Местный механик. У него руки в масле, но он единственный, кто может починить генератор в Старой шахте. Боится воды."
+  },
+  old_man: {
+    name: "Старик-рептилоид",
+    avatar: "reptiloid.png",
+    bio: "Никто не знает его настоящего имени. Живет в трейлере. Говорит, что видел то, что скрыто под городом, и рисует странные символы на стенах."
+  }
+};
+
+const places = {
+  office: {
+    title: "Офис (Office Building)",
+    desc: "Главное административное здание. Здесь хранятся бумаги, которые лучше не читать. В подвале пахнет сыростью и старой бумагой. Лиза часто засиживается здесь допоздна.",
+    characters: ["lisa"]
+  },
+  library: {
+    title: "Библиотека (Library)",
+    desc: "Единственное тихое место в городе. Здесь можно найти старые карты шахт и газеты за 1970-е годы. Иногда в архивах пропадают книги.",
+    characters: ["lisa", "old_man"]
+  },
+  factory: {
+    title: "Старая фабрика (Old Factory)",
+    desc: "Заброшенное здание на западе. Когда-то здесь кипела работа, теперь только ветер гуляет в цехах. Местные обходят его стороной из-за странных звуков по ночам.",
+    characters: ["max"]
+  },
+  mines: {
+    title: "Шахты (Mines)",
+    desc: "Северо-восточные шахты. Вход завален, но кто-то продолжает спускаться туда по ночам. Ходят слухи о светящихся камнях глубоко под землей.",
+    characters: ["old_man", "max"]
+  },
+  lake: {
+    title: "Иисус-озеро (Jesus Lake)",
+    desc: "Тихое озеро, в котором отражается небо. По легенде, если долго смотреть в воду, можно увидеть небо другого времени. Рядом стоит старый поклонный крест.",
+    characters: ["lisa"]
+  }
+};
+
+// ========== ЛОГИКА ==========
+const overlay = document.getElementById('overlay');
+const placeCard = document.getElementById('placeCard');
+const charCard = document.getElementById('charCard');
+
+// Функция закрытия всех карточек
+function closeAll() {
+  placeCard.classList.remove('open');
+  charCard.classList.remove('open');
+  overlay.classList.remove('active');
+}
+
+// Обработка клика по карте
+document.querySelectorAll('.map-point').forEach(point => {
+  point.addEventListener('click', () => {
+    const placeId = point.dataset.place;
+    const place = places[placeId];
+    if (!place) return;
+
+    // Заполняем карточку места
+    document.getElementById('placeTitle').textContent = place.title;
+    document.getElementById('placeDesc').textContent = place.desc;
+
+    // Заполняем персонажей
+    const list = document.getElementById('placeCharacters');
+    list.innerHTML = '';
+    place.characters.forEach(id => {
+      const c = characters[id];
+      if (!c) return;
+      const chip = document.createElement('button');
+      chip.className = 'char-chip';
+      chip.innerHTML = `<img src="${c.avatar}" alt=""> ${c.name}`;
+      chip.addEventListener('click', () => openCharacter(id)); // Открываем анкету
+      list.appendChild(chip);
+    });
+
+    // Показываем
+    closeAll();
+    placeCard.classList.add('open');
+    overlay.classList.add('active');
+  });
+});
+
+// Открытие анкеты персонажа
+function openCharacter(id) {
+  const c = characters[id];
+  if (!c) return;
+  
+  document.getElementById('charAvatar').src = c.avatar;
+  document.getElementById('charName').textContent = c.name;
+  document.getElementById('charBio').textContent = c.bio;
+  
+  charCard.classList.add('open');
+}
+
+// Закрытие по кнопкам
+document.getElementById('closePlace').addEventListener('click', closeAll);
+document.getElementById('closeChar').addEventListener('click', closeAll);
+
+// Закрытие по клику на затемненный фон
+overlay.addEventListener('click', closeAll);
