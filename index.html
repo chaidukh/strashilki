@@ -456,32 +456,29 @@
   <script>
     // ========== ДАННЫЕ ==========
      // ========== ЗВУК КЛИКА (дерево) ==========
-    // Создаём звук прямо в браузере через AudioContext (файлы не нужны)
+     // ========== ЗВУК КЛИКА (дерево) ==========
     let audioCtx;
     
     function playWoodClick() {
-      // Инициализируем аудио при первом клике (браузеры требуют действия пользователя)
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-      
-      // Если звук на паузе (например, после переключения вкладки), возобновляем
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
 
       const now = audioCtx.currentTime;
 
-      // --- 1. Низкий "стук" (основа) ---
+      // --- 1. Низкий "стук" ---
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(180, now); // Частота тона
-      osc.frequency.exponentialRampToValueAtTime(60, now + 0.1); // Быстрое падение частоты (стук)
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.1);
       
-      gain.gain.setValueAtTime(0.4, now); // Громкость
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15); // Затухание
+      gain.gain.setValueAtTime(0.8, now); // БЫЛО 0.4, СТАЛО 0.8 (в 2 раза громче)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -489,26 +486,24 @@
       osc.start(now);
       osc.stop(now + 0.15);
 
-      // --- 2. Короткий "щелчок" (для эффекта дерева) ---
-      // Используем белый шум для верхних частот
-      const bufferSize = audioCtx.sampleRate * 0.05; // 50 мс
+      // --- 2. Короткий "щелчок" ---
+      const bufferSize = audioCtx.sampleRate * 0.05;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
       
       for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() * 2 - 1; // Генерируем шум
+        data[i] = Math.random() * 2 - 1;
       }
       
       const noise = audioCtx.createBufferSource();
       noise.buffer = buffer;
       
-      // Фильтруем шум, чтобы он был более "деревянным" (убираем высокий писк)
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(1000, now);
       
       const noiseGain = audioCtx.createGain();
-      noiseGain.gain.setValueAtTime(0.15, now);
+      noiseGain.gain.setValueAtTime(0.3, now); // БЫЛО 0.15, СТАЛО 0.3 (тоже в 2 раза громче)
       noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
       
       noise.connect(filter);
