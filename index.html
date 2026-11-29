@@ -398,8 +398,8 @@
         <span class="map-label">OLIVIA'S HOUSE</span>
       </button>
       
-      <!-- Reptiloid Old Man (в самом низу по центру) -->
-      <button class="map-point" style="left: 62.5%; top: 93%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
+          <!-- Reptiloid Old Man (сдвинул вверх, ближе к его красной подписи) -->
+      <button class="map-point" style="left: 64%; top: 86%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
         <span class="map-label">REPTILOID OLD MAN</span>
       </button>
       
@@ -455,6 +455,68 @@
   <!-- ========== JAVASCRIPT ========== -->
   <script>
     // ========== ДАННЫЕ ==========
+     // ========== ЗВУК КЛИКА (дерево) ==========
+    // Создаём звук прямо в браузере через AudioContext (файлы не нужны)
+    let audioCtx;
+    
+    function playWoodClick() {
+      // Инициализируем аудио при первом клике (браузеры требуют действия пользователя)
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      // Если звук на паузе (например, после переключения вкладки), возобновляем
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+
+      // --- 1. Низкий "стук" (основа) ---
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(180, now); // Частота тона
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.1); // Быстрое падение частоты (стук)
+      
+      gain.gain.setValueAtTime(0.4, now); // Громкость
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15); // Затухание
+      
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.start(now);
+      osc.stop(now + 0.15);
+
+      // --- 2. Короткий "щелчок" (для эффекта дерева) ---
+      // Используем белый шум для верхних частот
+      const bufferSize = audioCtx.sampleRate * 0.05; // 50 мс
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1; // Генерируем шум
+      }
+      
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      
+      // Фильтруем шум, чтобы он был более "деревянным" (убираем высокий писк)
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1000, now);
+      
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.15, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      
+      noise.start(now);
+    }
     const characters = {
       lisa: {
         name: "Лиза",
@@ -560,8 +622,10 @@
 
     document.querySelectorAll('.map-point').forEach(point => {
       point.addEventListener('click', () => {
+        playWoodClick(); 
         const place = places[point.dataset.place];
         if (!place) return;
+        // ...
 
         document.getElementById('placeTitle').textContent = place.title;
         document.getElementById('placeDesc').textContent  = place.desc;
