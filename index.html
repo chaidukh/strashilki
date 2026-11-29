@@ -109,26 +109,32 @@
       box-shadow: 0 0 18px rgba(255,43,43,0.7);
     }
 
-    /* Курсор-крот, летит за мышкой */
-    .map-point::after {
-      content: "";
-      position: fixed;
-      left: var(--mx, 0);
-      top: var(--my, 0);
-      width: 48px;
-      height: 48px;
-      background-image: url("mole.png");
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
-      pointer-events: none;
-      opacity: 0;
-      transform: translate(-50%, -50%);
-      transition: opacity 0.15s ease;
-      z-index: 999;
-    }
+  /* Курсор-крот: висит прямо над точкой */
+.map-point::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;              /* ставим крота НАД кнопкой */
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;        /* центрируем по горизонтали (половина ширины) */
+  margin-bottom: 6px;        /* небольшой отступ от точки */
+  background-image: url("mole.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px) scale(0.9);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 999;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+}
 
-    .map-point:hover::after { opacity: 1; }
+.map-point:hover::after {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
 
     /* ===== ОВЕРЛЕЙ ===== */
     .overlay {
