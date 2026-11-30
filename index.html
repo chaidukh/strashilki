@@ -199,7 +199,7 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.7);
       border: 3px solid #111;
       background: #1a1a1a;
-      cursor: zoom-in; /* Показываем, что картинку можно увеличить */
+      cursor: zoom-in;
     }
     .place-photo img {
       width: 100%;
@@ -209,7 +209,7 @@
       filter: saturate(0.9) contrast(1.05);
       transition: transform 0.3s ease;
     }
-    .place-photo:hover img { transform: scale(1.05); } /* Легкий зум при наведении */
+    .place-photo:hover img { transform: scale(1.05); }
     .photo-caption {
       position: absolute;
       bottom: 8px;
@@ -292,7 +292,6 @@
 
     /* ===== МЕНЮ АРХИВОВ ===== */
     .archives-panel {
-      /* Центрируем по центру экрана, а не снизу */
       top: 50%;
       left: 50%;
       bottom: auto;
@@ -310,7 +309,7 @@
     }
     .archives-panel .paper-square {
       width: 100%;
-      height: 500px; /* Высота меню архивов */
+      height: 500px;
     }
 
     /* Список историй */
@@ -419,19 +418,19 @@
       <button class="map-point" style="left: 25.5%; top: 87%;" data-place="trailer_park" title="Трейлерный парк">
         <span class="map-label">TRAILER PARK</span>
       </button>
- <button class="map-point" style="left: 74.5%; top: 77.5%;" data-place="olivia_house" title="Дом Оливии">
-          <span class="map-label">OLIVIA'S HOUSE</span>
-         </button>
+      <button class="map-point" style="left: 74.5%; top: 77.5%;" data-place="olivia_house" title="Дом Оливии">
+        <span class="map-label">OLIVIA'S HOUSE</span>
+      </button>
       <button class="map-point" style="left: 97.5%; top: 69%;" data-place="haunted_house" title="Дом с привидениями">
         <span class="map-label">HAUNTED HOUSE</span>
       </button>
-     <button class="map-point" style="left: 71.4%; top: 74%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
+      <button class="map-point" style="left: 71.4%; top: 74%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
         <span class="map-label">REPTILOID OLD MAN</span>
       </button>
       <button class="map-point" style="left: 37%; top: 54%;" data-place="archives" title="Архивы">
         <span class="map-label">ARCHIVES</span>
       </button>
-       <button class="map-point" style="left: 97.8%; top: 51.5%;" data-place="old_hospital" title="Старая больница">
+      <button class="map-point" style="left: 97.8%; top: 51.5%;" data-place="old_hospital" title="Старая больница">
         <span class="map-label">OLD HOSPITAL</span>
       </button>
     </div>
@@ -447,18 +446,15 @@
           <h2 id="placeTitle" class="handwritten-title"></h2>
           <p id="placeDesc" class="handwritten-text"></p>
           
-          <!-- Контейнер для персонажей (скрывается для архивов) -->
           <div id="charactersContainer">
             <h3 class="handwritten-subtitle">Кого здесь можно встретить:</h3>
             <div id="placeCharacters" class="char-list"></div>
           </div>
 
-          <!-- Кнопка архивов (показывается только для локации archives) -->
           <button class="archives-btn" id="openArchivesBtn" style="display: none;">Почитать архивы</button>
         </div>
       </div>
       
-      <!-- Картинка с обработчиком клика -->
       <div class="place-photo" id="placePhotoContainer">
         <img id="placePhoto" src="lake.jpg" alt="Вид местности">
         <span class="photo-caption">референс места</span>
@@ -487,7 +483,7 @@
     </div>
   </aside>
 
-  <!-- ========== МЕНЮ АРХИВОВ (ЦЕНТР ЭКРАНА) ========== -->
+  <!-- ========== МЕНЮ АРХИВОВ ========== -->
   <aside class="archives-panel" id="archivesPanel">
     <button class="close-btn" id="closeArchives" aria-label="Закрыть">✕</button>
     <div class="paper-square">
@@ -497,7 +493,6 @@
         <p class="handwritten-text">Пыльные папки и старые записи. Выберите историю, чтобы прочитать.</p>
         
         <div class="story-list">
-          <!-- Здесь ты будешь добавлять истории. Пока — заглушки -->
           <div class="story-item">📜 История №1: Пропавшая шахта</div>
           <div class="story-item">📜 История №2: Ночь в трейлере</div>
           <div class="story-item">📜 История №3: Тайна старого завода</div>
@@ -515,11 +510,17 @@
 
   <!-- ========== JAVASCRIPT ========== -->
   <script>
-    // ========== ЗВУК КЛИКА ==========
+    // ========== АУДИО-КОНТЕКСТ ==========
     let audioCtx;
-    function playWoodClick() {
+    
+    function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    // ========== ЗВУК ДЕРЕВА ==========
+    function playWoodClick() {
+      initAudio();
       const now = audioCtx.currentTime;
 
       const osc = audioCtx.createOscillator();
@@ -527,7 +528,7 @@
       osc.type = 'sine';
       osc.frequency.setValueAtTime(180, now);
       osc.frequency.exponentialRampToValueAtTime(60, now + 0.1);
-      gain.gain.setValueAtTime(0.8, now); // Громкость
+      gain.gain.setValueAtTime(0.8, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -544,12 +545,46 @@
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(1000, now);
       const noiseGain = audioCtx.createGain();
-      noiseGain.gain.setValueAtTime(0.3, now); // Громкость щелчка
+      noiseGain.gain.setValueAtTime(0.3, now);
       noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
       noise.connect(filter);
       filter.connect(noiseGain);
       noiseGain.connect(audioCtx.destination);
       noise.start(now);
+    }
+
+    // ========== ЗВУК ВОРОНЫ ==========
+    function playCrowSound() {
+      initAudio();
+      const now = audioCtx.currentTime;
+      
+      const croak = (startTime) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+        
+        osc.type = 'sawtooth'; 
+        osc.frequency.setValueAtTime(800, startTime);
+        osc.frequency.exponentialRampToValueAtTime(150, startTime + 0.15);
+        
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(600, startTime);
+        filter.Q.setValueAtTime(2, startTime);
+        
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.6, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25);
+        
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start(startTime);
+        osc.stop(startTime + 0.25);
+      };
+      
+      croak(now);
+      croak(now + 0.35);
     }
 
     // ========== ДАННЫЕ ==========
@@ -570,25 +605,24 @@
       trailer_park: { title: "Trailer Park", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
       olivia_house: { title: "Olivia's House", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
       reptiloid_old_man: { title: "Reptiloid Old Man", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
-            haunted_house: { 
+      haunted_house: { 
         title: "Haunted House", 
         desc: "Дом, который местные обходят стороной. Окна заколочены досками, но по ночам там иногда загорается свет. Говорят, предыдущие владельцы просто исчезли.", 
         photo: "lake.jpg", 
-        characters: [] // Пока пусто, добавишь персонажей позже
+        characters: [] 
       },
       old_hospital: { 
         title: "Old Hospital", 
         desc: "Заброшенная больница на холме. Здесь давно не ступала нога врача, но из подвала всё ещё доносится странный гул и запах старых лекарств.", 
         photo: "lake.jpg", 
         characters: [] 
-      }
-      // УНИКАЛЬНОЕ МЕСТО:
+      },
       archives: { 
         title: "Archives", 
         desc: "Городской архив. Полки с документами уходят в темноту. Здесь можно найти информацию о шахтах, которую давно хотели уничтожить.", 
         photo: "lake.jpg", 
-        isArchives: true, // Флаг для особой логики
-        characters: [] // Персонажей нет
+        isArchives: true,
+        characters: [] 
       }
     };
 
@@ -611,50 +645,13 @@
     // Клик по карте
     document.querySelectorAll('.map-point').forEach(point => {
       point.addEventListener('click', () => {
-  // Звук: обычный стук или воронье карканье
+        // Звук: обычный стук или воронье карканье
         if (point.dataset.place === 'haunted_house') {
           playCrowSound();
         } else {
           playWoodClick();
         }
-        // ========== ЗВУК ВОРОНЫ (для Haunted House) ==========
-    function playCrowSound() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      
-      const now = audioCtx.currentTime;
-      
-      // Ворона каркает 2 раза с небольшой паузой
-      const croak = (startTime) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
-        
-        // Резкий, скрипучий звук
-        osc.type = 'sawtooth'; 
-        osc.frequency.setValueAtTime(800, startTime); // Начинаем высоко
-        osc.frequency.exponentialRampToValueAtTime(150, startTime + 0.15); // Резко падает вниз
-        
-        // Фильтр делает звук более "гортанным"
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(600, startTime);
-        filter.Q.setValueAtTime(2, startTime);
-        
-        gain.gain.setValueAtTime(0.001, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.6, startTime + 0.02); // Быстрый вход
-        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25); // Затухание
-        
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        
-        osc.start(startTime);
-        osc.stop(startTime + 0.25);
-      };
-      
-      croak(now);           // Первый крик
-      croak(now + 0.35);    // Второй крик через 0.35 сек
-    }
+
         const place = places[point.dataset.place];
         if (!place) return;
 
@@ -662,18 +659,16 @@
         document.getElementById('placeDesc').textContent = place.desc;
         document.getElementById('placePhoto').src = place.photo;
 
-        // Логика для АРХИВОВ
         const charContainer = document.getElementById('charactersContainer');
         const archivesBtn = document.getElementById('openArchivesBtn');
         
         if (place.isArchives) {
-          charContainer.style.display = 'none'; // Скрываем персонажей
-          archivesBtn.style.display = 'block'; // Показываем кнопку
+          charContainer.style.display = 'none';
+          archivesBtn.style.display = 'block';
         } else {
-          charContainer.style.display = 'block'; // Показываем персонажей
-          archivesBtn.style.display = 'none'; // Скрываем кнопку
+          charContainer.style.display = 'block';
+          archivesBtn.style.display = 'none';
           
-          // Заполняем персонажей
           const list = document.getElementById('placeCharacters');
           list.innerHTML = '';
           place.characters.forEach(id => {
@@ -709,8 +704,8 @@
     // Открытие меню архивов
     document.getElementById('openArchivesBtn').addEventListener('click', () => {
       playWoodClick();
-      placePanel.classList.remove('open'); // Скрываем карточку места
-      archivesPanel.classList.add('open'); // Показываем меню архивов
+      placePanel.classList.remove('open');
+      archivesPanel.classList.add('open');
     });
 
     // Закрытие
@@ -738,7 +733,6 @@
       lightbox.classList.remove('open');
     });
 
-    // Закрытие лайтбокса по клику на фон
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox) lightbox.classList.remove('open');
     });
