@@ -419,14 +419,20 @@
       <button class="map-point" style="left: 25.5%; top: 87%;" data-place="trailer_park" title="Трейлерный парк">
         <span class="map-label">TRAILER PARK</span>
       </button>
-      <button class="map-point" style="left: 68.5%; top: 78%;" data-place="olivia_house" title="Дом Оливии">
-        <span class="map-label">OLIVIA'S HOUSE</span>
+ <button class="map-point" style="left: 74.5%; top: 77.5%;" data-place="olivia_house" title="Дом Оливии">
+          <span class="map-label">OLIVIA'S HOUSE</span>
+         </button>
+      <button class="map-point" style="left: 97.5%; top: 69%;" data-place="haunted_house" title="Дом с привидениями">
+        <span class="map-label">HAUNTED HOUSE</span>
       </button>
-      <button class="map-point" style="left: 64%; top: 86%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
+     <button class="map-point" style="left: 71.4%; top: 74%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
         <span class="map-label">REPTILOID OLD MAN</span>
       </button>
       <button class="map-point" style="left: 37%; top: 54%;" data-place="archives" title="Архивы">
         <span class="map-label">ARCHIVES</span>
+      </button>
+       <button class="map-point" style="left: 97.8%; top: 51.5%;" data-place="old_hospital" title="Старая больница">
+        <span class="map-label">OLD HOSPITAL</span>
       </button>
     </div>
   </main>
@@ -564,6 +570,18 @@
       trailer_park: { title: "Trailer Park", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
       olivia_house: { title: "Olivia's House", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
       reptiloid_old_man: { title: "Reptiloid Old Man", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
+            haunted_house: { 
+        title: "Haunted House", 
+        desc: "Дом, который местные обходят стороной. Окна заколочены досками, но по ночам там иногда загорается свет. Говорят, предыдущие владельцы просто исчезли.", 
+        photo: "lake.jpg", 
+        characters: [] // Пока пусто, добавишь персонажей позже
+      },
+      old_hospital: { 
+        title: "Old Hospital", 
+        desc: "Заброшенная больница на холме. Здесь давно не ступала нога врача, но из подвала всё ещё доносится странный гул и запах старых лекарств.", 
+        photo: "lake.jpg", 
+        characters: [] 
+      }
       // УНИКАЛЬНОЕ МЕСТО:
       archives: { 
         title: "Archives", 
@@ -593,7 +611,50 @@
     // Клик по карте
     document.querySelectorAll('.map-point').forEach(point => {
       point.addEventListener('click', () => {
-        playWoodClick(); // Звук
+  // Звук: обычный стук или воронье карканье
+        if (point.dataset.place === 'haunted_house') {
+          playCrowSound();
+        } else {
+          playWoodClick();
+        }
+        // ========== ЗВУК ВОРОНЫ (для Haunted House) ==========
+    function playCrowSound() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      
+      const now = audioCtx.currentTime;
+      
+      // Ворона каркает 2 раза с небольшой паузой
+      const croak = (startTime) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+        
+        // Резкий, скрипучий звук
+        osc.type = 'sawtooth'; 
+        osc.frequency.setValueAtTime(800, startTime); // Начинаем высоко
+        osc.frequency.exponentialRampToValueAtTime(150, startTime + 0.15); // Резко падает вниз
+        
+        // Фильтр делает звук более "гортанным"
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(600, startTime);
+        filter.Q.setValueAtTime(2, startTime);
+        
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.6, startTime + 0.02); // Быстрый вход
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25); // Затухание
+        
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start(startTime);
+        osc.stop(startTime + 0.25);
+      };
+      
+      croak(now);           // Первый крик
+      croak(now + 0.35);    // Второй крик через 0.35 сек
+    }
         const place = places[point.dataset.place];
         if (!place) return;
 
