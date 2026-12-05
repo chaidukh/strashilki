@@ -665,7 +665,14 @@
       library: { title: "Библиотека", desc: "...", photo: "lake.jpg", characters: ["lisa", "old_man"] },
       factory: { title: "Старая фабрика", desc: "...", photo: "lake.jpg", characters: ["max"] },
       mines: { title: "Шахты", desc: "...", photo: "lake.jpg", characters: ["old_man", "max"] },
-      lake: { title: "Иисус-озеро", desc: "Поверить в это трудно, но кто-то выбросил статую Иисуса, но ее до сих пор видно, если подобраться ближе  концу моста. Можно сказать, это местная достопримечательность",  photos: ["lake.jpg", "jesus2.jpg"], characters: ["lisa"] },
+     lake: { 
+        title: "Иисус-озеро", 
+        desc: "Поверить в это трудно, но кто-то выбросил статую Иисуса, но ее до сих пор видно, если подобраться ближе концу моста. Можно сказать, это местная достопримечательность", 
+        photo: "lake.jpg", 
+        isGallery: true, 
+        photos: ["lake.jpg", "jesus2.jpg"], 
+        characters: ["lisa"] 
+      },
       school: { title: "Coalbrook High School", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
       restaurant: { title: "Awful Restaurant", desc: "...", photo: "lake.jpg", characters: ["max"] },
       trailer_park: { title: "Trailer Park", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
@@ -813,9 +820,12 @@ point.addEventListener('click', () => {
       lightbox.classList.add('open');
     }
 
-    document.getElementById('placePhotoContainer').addEventListener('click', () => {
+    document.getElementById('placePhotoContainer').addEventListener('click', (e) => {
+      // Если кликнули на стрелочку или точку — не открываем лайтбокс
+      if (e.target.closest('.gallery-arrow') || e.target.closest('.gallery-dot')) return;
       openLightbox(document.getElementById('placePhoto').src);
     });
+    
 
     document.getElementById('charPhotoContainer').addEventListener('click', () => {
       openLightbox(document.getElementById('charPhoto').src);
