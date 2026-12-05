@@ -463,7 +463,7 @@ white-space: normal;
         <span class="map-label">HIGH SCHOOL</span>
       </button>
       <button class="map-point" style="left: 56.5%; top: 56%;" data-place="restaurant" title="Ресторан">
-        <span class="map-label">AWFUL<br>RESTAURANT</span> <!-- Если всё ещё длинно, замени на RESTAURANT -->
+        <span class="map-label">AWFUL<br>RESTAURANT</span> 
       </button>
       <button class="map-point" style="left: 25.5%; top: 87%;" data-place="trailer_park" title="Трейлерный парк">
         <span class="map-label">TRAILER PARK</span>
@@ -472,7 +472,7 @@ white-space: normal;
         <span class="map-label">OLIVIA'S HOUSE</span>
       </button>
       <button class="map-point" style="left: 94.5%; top: 69%;" data-place="haunted_house" title="Дом с привидениями">
-        <span class="map-label">HAUNTED<br>HOUSE</span> <!-- Если всё ещё длинно, замени на HAUNTED -->
+        <span class="map-label">HAUNTED<br>HOUSE</span> 
       </button>
       <button class="map-point" style="left: 71.4%; top: 74%;" data-place="reptiloid_old_man" title="Старик-рептилоид">
         <span class="map-label">REPTILOID OLD MAN</span>
@@ -481,7 +481,7 @@ white-space: normal;
         <span class="map-label">ARCHIVES</span>
       </button>
       <button class="map-point" style="left: 94.5%; top: 51.5%;" data-place="old_hospital" title="Старая больница">
-        <span class="map-label">OLD<br>HOSPITAL</span> <!-- Если всё ещё длинно, замени на HOSPITAL -->
+        <span class="map-label">OLD<br>HOSPITAL</span> 
       </button>
     </div>
   </main>
@@ -663,23 +663,53 @@ white-space: normal;
     };
 
     const places = {
-      office: { title: "Офис", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
-      library: { title: "Библиотека", desc: "...", photo: "lake.jpg", characters: ["lisa", "old_man"] },
-      factory: { title: "Старая фабрика", desc: "...", photo: "lake.jpg", characters: ["max"] },
-      mines: { title: "Шахты", desc: "...", photo: "lake.jpg", characters: ["old_man", "max"] },
+      office: { 
+        title: "Офис", 
+        desc: "В этом офисном здании можно встретить кого угодно", 
+        photo: "lake.jpg", 
+        characters: [] },
+      library: { title: "Библиотека", desc: "...", photo: "lake.jpg", characters: {[] },
+      factory: { 
+        title: "Старая фабрика", 
+        desc: "Отсюда доносятся странные звуки. Неприятное место", 
+        photo: "lake.jpg", 
+        characters: [] },
+      mines: { 
+        title: "Шахты", 
+        desc: "Когда-то здесь было то, ради чего приехали первые поселенцы. Сейчас это просто завалины", 
+        photo: "lake.jpg", 
+        characters: [] },
      lake: { 
         title: "Jesus Lake", 
         desc: "Поверить в это трудно, но кто-то выбросил статую Иисуса и хорошо видно, если подобраться ближе к концу моста. Можно сказать, это местная достопримечательность", 
         photo: "lake.jpg", 
         isGallery: true, 
         photos: ["lake.jpg", "jesus2.jpg"], 
-        characters: ["lisa"] 
+        characters: [] 
       },
-      school: { title: "Coalbrook High School", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
-      restaurant: { title: "Awful Restaurant", desc: "...", photo: "lake.jpg", characters: ["max"] },
-      trailer_park: { title: "Trailer Park", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
-      olivia_house: { title: "Olivia's House", desc: "...", photo: "lake.jpg", characters: ["lisa"] },
-      reptiloid_old_man: { title: "Reptiloid Old Man", desc: "...", photo: "lake.jpg", characters: ["old_man"] },
+      school: { 
+        title: "Coalbrook High School", 
+        desc: "скажите К! Скажите ОУЛ! Скажите Б! Сажите РУК! КОУЛ-БРУК ХАЙ-СКУЛ ЛЕТС ГООООУ!!!!", photo: "lake.jpg", characters: [] },
+      restaurant: { 
+        title: "Awful Restaurant", 
+        desc: "Несмотря на отвратительный сервис, отвратительную еду, отвратительные отзывы сюда еще кто-то ходит. Кто эти люди? Вот уж настоящая загадка Коулбрука", 
+        photo: "lake.jpg", 
+        characters: [] },
+      trailer_park: { 
+        title: "Trailer Park", 
+        desc: "Прикиньте, здесь всякие маргиналы в трейлерах живут", 
+        photo: "lake.jpg", 
+        characters: [] },
+      olivia_house: { 
+        title: "Olivia's House", 
+        desc: "Здесь живет барахольщица Оливия", 
+        photo: "lake.jpg", 
+        characters: [] },
+      reptiloid_old_man: { 
+        title: "Reptiloid Old Man", 
+        desc: "Кто знает, может он реально рептилоид, а мы и не поняли", 
+        photo: "lake.jpg", 
+        characters: [] },
       haunted_house: { 
         title: "Haunted House", 
         desc: "Дом, который местные обходят стороной. Окна заколочены досками, но по ночам там иногда загорается свет. Говорят, предыдущие владельцы просто исчезли.", 
@@ -688,13 +718,13 @@ white-space: normal;
       },
       old_hospital: { 
         title: "Old Hospital", 
-        desc: "Заброшенная больница на холме. Здесь давно не ступала нога врача, но из подвала всё ещё доносится странный гул и запах старых лекарств.", 
+        desc: "Эта больница была построена так давно, что ее стены помнят слишком много. Но на самом деле, просто построили другую в соседнем городе.", 
         photo: "lake.jpg", 
         characters: [] 
       },
       archives: { 
         title: "Archives", 
-        desc: "Городской архив. Полки с документами уходят в темноту. Здесь можно найти информацию о шахтах, которую давно хотели уничтожить.", 
+        desc: "Совсем недавно местный архив открыли как место для туристов. Здесь лежат старые газеты, статьи, фотографии и всякие старинные мелочи", 
         photo: "lake.jpg", 
         isArchives: true,
         characters: [] 
