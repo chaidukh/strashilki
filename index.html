@@ -433,6 +433,23 @@ white-space: normal;
       transition: all 0.2s;
     }
     .gallery-dot.active { background: #8b0000; transform: scale(1.2); }
+     /* ===== ТАИНСТВЕННАЯ ССЫЛКА ===== */
+    .mystery-link {
+      display: block;
+      text-decoration: none;
+      color: #666; /* Серый цвет, как будто что-то забытое */
+      font-style: italic;
+      text-align: center;
+      letter-spacing: 4px; /* Разрядка между символами для загадочности */
+      border-left-color: #666; /* Серая полоска слева */
+      transition: all 0.3s ease;
+    }
+    .mystery-link:hover {
+      color: #8b0000; /* При наведении становится кроваво-красным */
+      background: rgba(255,255,255,0.9);
+      letter-spacing: 8px; /* Буквы ещё сильнее расходятся */
+      border-left-color: #8b0000;
+    }
   </style>
 </head>
 <body>
@@ -553,6 +570,7 @@ white-space: normal;
           <div class="story-item">📜 История №1: Пропавшая шахта</div>
           <div class="story-item">📜 История №2: Ночь в трейлере</div>
           <div class="story-item">📜 История №3: Тайна старого завода</div>
+           <a href="https://chaidukh.github.io/the-last-story/" target="_blank" class="story-item mystery-link">???</a>
         </div>
         
       </div>
