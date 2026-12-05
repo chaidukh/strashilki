@@ -516,7 +516,17 @@
   <script>
     // ========== АУДИО-КОНТЕКСТ ==========
     let audioCtx;
-    
+     // ========== ТВОИ ЗВУКОВЫЕ ФАЙЛЫ ==========
+    // Предзагружаем звуки, чтобы они играли без задержки
+    const soundKiller = new Audio('killer.m4a');
+    const soundUfo = new Audio('ufo.m4a');
+
+    // Функция для проигрывания внешнего файла
+    function playExternalSound(audio) {
+      audio.currentTime = 0; // Сбрасываем на начало, чтобы можно было кликать быстро
+      audio.volume = 1.0; // Громкость от 0.0 до 1.0
+      audio.play().catch(e => console.log("Звук не загрузился или заблокирован браузером"));
+    }
     function initAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -648,12 +658,16 @@
 
     // Клик по карте
     document.querySelectorAll('.map-point').forEach(point => {
-      point.addEventListener('click', () => {
-        // Звук: обычный стук или воронье карканье
-        if (point.dataset.place === 'haunted_house') {
-          playCrowSound();
+point.addEventListener('click', () => {
+        // Звук: свой для определенных мест, стук для остальных
+        const placeId = point.dataset.place;
+        
+        if (placeId === 'haunted_house') {
+          playExternalSound(soundKiller); // Твой звук убийцы
+        } else if (placeId === 'olivia_house') {
+          playExternalSound(soundUfo);    // Твой звук НЛО
         } else {
-          playWoodClick();
+          playWoodClick();                // Обычный стук
         }
 
         const place = places[point.dataset.place];
