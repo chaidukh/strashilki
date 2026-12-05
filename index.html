@@ -572,6 +572,7 @@
     // Предзагружаем звуки, чтобы они играли без задержки
     const soundKiller = new Audio('killer.m4a');
     const soundUfo = new Audio('ufo.m4a');
+    const soundCrow = new Audio('crow.mp3'); // ← новый звук для Оливии
 
     // Функция для проигрывания внешнего файла
     function playExternalSound(audio) {
@@ -729,9 +730,11 @@ point.addEventListener('click', () => {
         const placeId = point.dataset.place;
         
         if (placeId === 'haunted_house') {
-          playExternalSound(soundKiller); // Твой звук убийцы
+          playExternalSound(soundKiller); // Звук убийцы
         } else if (placeId === 'olivia_house') {
-          playExternalSound(soundUfo);    // Твой звук НЛО
+          playExternalSound(soundCrow);   // Звук вороны для Оливии
+        } else if (placeId === 'reptiloid_old_man') {
+          playExternalSound(soundUfo);    // Звук НЛО для рептилоида
         } else {
           playWoodClick();                // Обычный стук
         }
